@@ -72,3 +72,19 @@ export const listReportsQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(REPORTS_DEFAULT_PAGE),
   limit: z.coerce.number().int().min(1).max(REPORTS_MAX_LIMIT).default(REPORTS_DEFAULT_LIMIT),
 });
+
+export const statsQuerySchema = z.object({
+  area: z.string().trim().max(100).optional(),
+});
+
+export const updateStatusSchema = z.object({
+  status: z.enum(Object.values(REPORT_STATUSES), {
+    errorMap: () => ({ message: 'Status must be open, in_progress, or resolved' }),
+  }),
+  completionPhotoUrl: z
+    .string()
+    .trim()
+    .url('Completion photo URL must be a valid URL')
+    .optional()
+    .nullable(),
+});

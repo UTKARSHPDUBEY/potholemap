@@ -182,4 +182,121 @@ export const reportService = {
 
     return report;
   },
+
+  async getReportStats({ area } = {}) {
+    const matchFilter = buildFilter({ area });
+    const now = new Date();
+    const startOfMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+
+    const pipeline = [];
+    if (Object.keys(matchFilter).length > 0) {
+      pipeline.push({ $match: matchFilter });
+    }
+
+    pipeline.push({
+      $facet: {
+        byStatus: [{ $group: { _id: '$status', count: { $sum: 1 } } }],
+        topAreas: [
+          { $match: { areaName: { $nin: [null, ''] } } },
+          { $group: { _id: '$areaName', count: { $sum: 1 } } },
+          { $sort: { count: -1, _id: 1 } },
+          { $limit: 5 },
+          { $project: { _id: 0, areaName: '$_id', count: 1 } },
+        ],
+        thisMonth: [{ $match: { createdAt: { $gte: startOfMonth } } }, { $count: 'count' }],
+        total: [{ $count: 'count' }],
+      },
+    });
+
+    const [facetResult] = await Report.aggregate(pipeline);
+
+    const countsByStatus = {
+      [REPORT_STATUSES.OPEN]: 0,
+      [REPORT_STATUSES.IN_PROGRESS]: 0,
+      [REPORT_STATUSES.RESOLVED]: 0,
+    };
+
+    for (const entry of facetResult?.byStatus || []) {
+      if (entry._id in countsByStatus) {
+        countsByStatus[entry._id] = entry.count;
+      }
+    }
+
+    return {
+      total: facetResult?.total?.[0]?.count || 0,
+      thisMonth: facetResult?.thisMonth?.[0]?.count || 0,
+      countsByStatus,
+      topAreas: facetResult?.topAreas || [],
+    };
+  },
+
+  async updateReportStatus(id, { status, completionPhotoUrl }) {
+    if (!mongoose.isValidObjectId(id)) {
+      throw new AppError(400, 'INVALID_ID', 'Invalid report identifier');
+    }
+
+    const report = await Report.findById(id);
+    if (!report) {
+      throw new AppError(404, 'REPORT_NOT_FOUND', 'Report not found');
+    }
+
+    if (completionPhotoUrl) {
+      const verifiedAsset = await uploadService.verifyAsset(
+        completionPhotoUrl,
+        UPLOAD_FOLDERS.COMPLETION
+      );
+      report.completionPhotoUrl = verifiedAsset.secureUrl;
+    }
+
+    report.status = status;
+    report.resolvedAt = status === REPORT_STATUSES.RESOLVED ? new Date() : null;
+
+    await report.save();
+    return report.populate('submittedBy', 'name');
+  },
+
+  async deleteReport(id) {
+    if (!mongoose.isValidObjectId(id)) {
+      throw new AppError(400, 'INVALID_ID', 'Invalid report identifier');
+    }
+
+    const deleted = await Report.findByIdAndDelete(id).lean();
+    if (!deleted) {
+      throw new AppError(404, 'REPORT_NOT_FOUND', 'Report not found');
+    }
+
+    return { deletedId: id };
+  },
+
+  async upvoteReport(id, userId) {
+    if (!mongoose.isValidObjectId(id)) {
+      throw new AppError(400, 'INVALID_ID', 'Invalid report identifier');
+    }
+
+    const existing = await Report.findById(id).select('submittedBy').lean();
+    if (!existing) {
+      throw new AppError(404, 'REPORT_NOT_FOUND', 'Report not found');
+    }
+
+    if (existing.submittedBy.toString() === userId) {
+      throw new AppError(403, 'SELF_UPVOTE_FORBIDDEN', 'You cannot upvote your own report');
+    }
+
+    // $addToSet ensures atomic idempotency so one citizen can upvote a report at most once
+    const updated = await Report.findByIdAndUpdate(
+      id,
+      { $addToSet: { upvotes: userId } },
+      { new: true }
+    )
+      .select('upvotes')
+      .lean();
+
+    const upvotes = (updated?.upvotes || []).map((uid) => uid.toString());
+    return {
+      reportId: id,
+      upvoteCount: upvotes.length,
+      upvoted: true,
+      upvotes,
+    };
+  },
 };
