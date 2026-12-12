@@ -2,33 +2,30 @@
 
 ## Handoff Notes
 
-- **Current Phase:** Phase 2 (Direct Uploads, Geocoding, Duplicate Detection & Map — Phase 2 Gate)
-- **Current Item:** Phase 2 Gate — Owner review and approval before Phase 3
+- **Current Phase:** Phase 3 (Admin Dashboard, Filters, Completion Photos, Stats & Upvotes — Phase 3 Gate)
+- **Current Item:** Phase 3 Gate — Owner review and approval before Phase 4
 - **What is Done:**
-  - **Phase 1 Complete & Approved:** Auth, security baseline, live Vercel skeleton deploy (`/api/health` + `bcrypt`).
-  - **Phase 2 Implemented & Verified:**
-    - Added `Report` (`2dsphere` index, `city`, `locationSource`, `upvotes`, `resolvedAt`), `GeocodeCache` (30-day TTL), and Phase 2 limits/timeouts in `server/config/constants.js` + `env.js`.
-    - Implemented `POST /api/uploads/sign` (rate-limited, auth-gated) + `uploadService.verifyAsset()` (`cloudinary.api.resource` ownership, folder, format, 5 MB verification).
-    - Implemented `geocodingService.js` (Nominatim `User-Agent`, 4s timeout, Mongo TTL cache on rounded coords, non-blocking `null` fallback).
-    - Implemented `/api/reports` (`GET /nearby` `$geoNear` before `/:id`, `POST /` citizen-only, `GET /` paginated max 50 + `bbox` slim payload capped at 200 markers, `GET /:id`).
-    - Built `IssueMap` (Leaflet + OSM attribution + distinct status shapes/icons & severity pips), `SubmitReportPage` (GPS + manual pin fallback, direct Cloudinary upload, native `<dialog>` duplicate modal), and `ReportDetailPage` (`"Unknown area"` fallback).
-    - Added `server/tests/reports.test.js` (8 tests) alongside `server/tests/auth.test.js` (15 tests).
-    - Wrote `docs/learning/phase-2.md`.
-- **What is In Progress:** Stopped at Phase 2 Gate for owner review and approval before starting Phase 3.
+  - **Phase 1 & Phase 2 Complete & Approved** (both verified live on Vercel).
+  - **Phase 3 Implemented & Verified:**
+    - Added `GET /api/reports/stats` (before `/:id`, admin-only MongoDB `$facet` aggregation for status counts, top areas excluding null/empty, this month, total, optional `?area=` filter).
+    - Added `PATCH /api/reports/:id/status` (admin-only, sets/clears `resolvedAt`, verifies optional `completionPhotoUrl` against `potholemap/completions`) and `DELETE /api/reports/:id` (admin-only).
+    - Added `POST /api/reports/:id/upvote` (citizen-only, server-enforced self-upvote block, atomic `$addToSet`).
+    - Built shared `ReportFilterBar` synced across `IssueMap` and `HomePage` list, `UpvoteButton` on list & detail views, "after" completion photo display on `ReportDetailPage`, and full `AdminPage` dashboard (`AdminStatusModal`, `AdminDeleteModal`, stat cards, semantic accessible table).
+    - Added `server/tests/admin.test.js` (6 tests) alongside `auth.test.js` (15) and `reports.test.js` (8).
+    - Wrote `docs/learning/phase-3.md`.
+- **What is In Progress:** Stopped at Phase 3 Gate for owner review and approval before Phase 4.
 - **Decisions Made & Why:**
-  - HttpOnly cookie + `Origin` allowlist + `X-Requested-With` (Q1).
-  - Direct-to-Cloudinary signed upload + post-upload verification via `cloudinary.api.resource` (Q3) to bypass Vercel's ~4.5 MB request body limit.
-  - MongoDB TTL collections for `RateLimitEvent` and `GeocodeCache` (Q5).
-  - Native `<dialog>` (`showModal()`) for the duplicate-issue modal for built-in top-layer, inert background, `Esc` dismissal, and focus restoration.
-  - Check `/api/reports/nearby` before uploading to Cloudinary on submit to reduce orphaned uploads when a user chooses an existing report.
+  - Single `$facet` aggregation in `getReportStats` to compute status counts, top areas, monthly count, and total in one DB round-trip.
+  - Atomic `$addToSet` on `upvotes` + server-side `submittedBy` check so concurrent clicks and direct API calls cannot double-vote or self-upvote.
+  - Native `<dialog>` (`showModal()`) for `AdminStatusModal` and `AdminDeleteModal` (`autoFocus` on Cancel).
 - **Open Questions:**
   - README "Why I built this" text (needed in Phase 4, Q11).
 - **How to Run & Test Locally:**
   - Install: `npm run install:all`
-  - Configure `.env` from `.env.example` (populate `MONGODB_URI`, `JWT_SECRET`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `NOMINATIM_USER_AGENT`, `ADMIN_*`)
+  - Seed admin: `npm run seed:admin`
   - Run dev: `npm run dev` | Run checks: `npm run lint`, `npm run format:check`, `npm test`, `npm run build`
-- **Known Issues:** None blocking (remember to add `CLOUDINARY_*` and `NOMINATIM_USER_AGENT` env vars to Vercel before testing Phase 2 live).
-- **Exact Next Step:** Owner reviews Phase 2, verifies live upload/map if desired, and approves moving to Phase 3 (Admin Dashboard, Filters, Completion Photos, Stats & Upvotes).
+- **Known Issues:** None.
+- **Exact Next Step:** Owner reviews Phase 3 and provides Q11 ("Why I built this") wording when ready to start Phase 4 (Production Hardening, Documentation & Interview Prep).
 
 ---
 
@@ -48,7 +45,7 @@
 - [x] Write `docs/learning/phase-1.md` (including CSRF strategy explanation) and update Handoff Notes
 - [x] **Phase 1 Gate:** Owner reviewed and approved
 
-## Phase 2: Direct Uploads, Geocoding, Duplicate Detection & Map (CURRENT PHASE)
+## Phase 2: Direct Uploads, Geocoding, Duplicate Detection & Map
 
 - [x] Request Nominatim `User-Agent` contact string from owner for `.env`
 - [x] Verify Cloudinary signing constraints vs. post-upload asset verification rules
@@ -60,18 +57,18 @@
 - [x] Build Report Submission flow (device geolocation + manual pin fallback, direct Cloudinary upload, duplicate warning modal) and Report Detail view
 - [x] Write Phase 2 Vitest + Supertest tests (creation, validation, geocoding fallback, `$geoNear` duplicates, `bbox`)
 - [x] Run lint & tests, write `docs/learning/phase-2.md` (explaining signed upload flow), and update Handoff Notes
-- [ ] **Phase 2 Gate:** Stop for owner review and approval
+- [x] **Phase 2 Gate:** Owner reviewed and approved (verified live on Vercel)
 
-## Phase 3: Admin Dashboard, Filters, Completion Photos, Stats & Upvotes
+## Phase 3: Admin Dashboard, Filters, Completion Photos, Stats & Upvotes (CURRENT PHASE)
 
-- [ ] Implement `GET /api/reports/stats` (admin aggregation: status counts, top areas, this month)
-- [ ] Implement `PATCH /api/reports/:id/status` (admin status transitions, reopen, optional verified `completionPhotoUrl`)
-- [ ] Implement `DELETE /api/reports/:id` (admin only)
-- [ ] Build Filter bar (area, issueType, status, severity) synced with both Map and accessible List view
-- [ ] Build Admin Dashboard UI (stat cards, report queue, status/completion photo modal, delete confirmation)
-- [ ] Implement `POST /api/reports/:id/upvote` (`$addToSet`, no self-upvotes) and accessible Upvote button UI
-- [ ] Write Phase 3 Vitest + Supertest tests (admin status/reopen, RBAC enforcement, delete, stats, upvote uniqueness & self-upvote block)
-- [ ] Run lint & tests, write `docs/learning/phase-3.md`, and update Handoff Notes
+- [x] Implement `GET /api/reports/stats` (admin aggregation: status counts, top areas, this month)
+- [x] Implement `PATCH /api/reports/:id/status` (admin status transitions, reopen, optional verified `completionPhotoUrl`)
+- [x] Implement `DELETE /api/reports/:id` (admin only)
+- [x] Build Filter bar (area, issueType, status, severity) synced with both Map and accessible List view
+- [x] Build Admin Dashboard UI (stat cards, report queue, status/completion photo modal, delete confirmation)
+- [x] Implement `POST /api/reports/:id/upvote` (`$addToSet`, no self-upvotes) and accessible Upvote button UI
+- [x] Write Phase 3 Vitest + Supertest tests (admin status/reopen, RBAC enforcement, delete, stats, upvote uniqueness & self-upvote block)
+- [x] Run lint & tests, write `docs/learning/phase-3.md`, and update Handoff Notes
 - [ ] **Phase 3 Gate:** Stop for owner review and approval
 
 ## Phase 4: Production Hardening, Documentation & Interview Prep
