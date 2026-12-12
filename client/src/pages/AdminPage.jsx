@@ -86,10 +86,15 @@ export function AdminPage() {
   };
 
   const handleReportDeleted = (deletedId) => {
-    setReports((prev) => prev.filter((item) => item._id !== deletedId));
+    const remainingOnPage = reports.filter((item) => item._id !== deletedId);
+    setReports(remainingOnPage);
     setStatusMessage('Deleted report from queue.');
     loadStats(filters.area);
-    loadReports(page, filters);
+    if (remainingOnPage.length === 0 && page > 1) {
+      setPage((prev) => prev - 1);
+    } else {
+      loadReports(page, filters);
+    }
   };
 
   return (
