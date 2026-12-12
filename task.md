@@ -2,36 +2,37 @@
 
 ## Handoff Notes
 
-- **Current Phase:** Phase 1 (Skeleton, Auth & Vercel Skeleton Deploy — Phase 1 Gate)
-- **Current Item:** Phase 1 Gate — Vercel skeleton deploy verification & owner approval before Phase 2
+- **Current Phase:** Phase 2 (Direct Uploads, Geocoding, Duplicate Detection & Map — Phase 2 Gate)
+- **Current Item:** Phase 2 Gate — Owner review and approval before Phase 3
 - **What is Done:**
-  - Git initialized; `.gitignore`, `.env.example`, root `package.json`, `.eslintrc.cjs`, `.prettierrc`, `.prettierignore`, and `vercel.json` configured.
-  - `client/` scaffolded with React 18, Vite, Tailwind CSS (approved WCAG AA design tokens, system font stack), `AuthContext` (`GET /api/auth/me` restore), accessible `Navbar`, `ProtectedRoute`, `HomePage`, `LoginPage`, `RegisterPage`, `AccountPage`, and `AdminPage` shell.
-  - `server/` scaffolded as ES modules (`app.js`, `index.js`, `seed.js`, `config/db.js` global Mongoose cache, `config/env.js`, `User` & `RateLimitEvent` TTL models, `csrfMiddleware`, `rateLimitMiddleware`, `authMiddleware`, `roleMiddleware`, `validateMiddleware`, `errorMiddleware`, `/api/health`, and `/api/auth/*`) plus `api/index.js`.
-  - Vitest + Supertest suite (`server/tests/auth.test.js`) passing all 15 tests against `mongodb-memory-server`; ESLint, Prettier, and Vite production build passing.
-  - `docs/learning/phase-1.md` written.
-- **What is In Progress:** Stopped at Phase 1 Gate for owner review, Vercel skeleton deploy verification (`GET /api/health` and live `bcrypt` register/login), and approval to start Phase 2.
+  - **Phase 1 Complete & Approved:** Auth, security baseline, live Vercel skeleton deploy (`/api/health` + `bcrypt`).
+  - **Phase 2 Implemented & Verified:**
+    - Added `Report` (`2dsphere` index, `city`, `locationSource`, `upvotes`, `resolvedAt`), `GeocodeCache` (30-day TTL), and Phase 2 limits/timeouts in `server/config/constants.js` + `env.js`.
+    - Implemented `POST /api/uploads/sign` (rate-limited, auth-gated) + `uploadService.verifyAsset()` (`cloudinary.api.resource` ownership, folder, format, 5 MB verification).
+    - Implemented `geocodingService.js` (Nominatim `User-Agent`, 4s timeout, Mongo TTL cache on rounded coords, non-blocking `null` fallback).
+    - Implemented `/api/reports` (`GET /nearby` `$geoNear` before `/:id`, `POST /` citizen-only, `GET /` paginated max 50 + `bbox` slim payload capped at 200 markers, `GET /:id`).
+    - Built `IssueMap` (Leaflet + OSM attribution + distinct status shapes/icons & severity pips), `SubmitReportPage` (GPS + manual pin fallback, direct Cloudinary upload, native `<dialog>` duplicate modal), and `ReportDetailPage` (`"Unknown area"` fallback).
+    - Added `server/tests/reports.test.js` (8 tests) alongside `server/tests/auth.test.js` (15 tests).
+    - Wrote `docs/learning/phase-2.md`.
+- **What is In Progress:** Stopped at Phase 2 Gate for owner review and approval before starting Phase 3.
 - **Decisions Made & Why:**
-  - HttpOnly cookie + `Origin` allowlist + `X-Requested-With` (Q1) to prevent XSS token theft while defending against CSRF on Vercel same-origin and preview URLs.
-  - Direct-to-Cloudinary signed upload + post-upload verification (Q3) planned for Phase 2 to bypass Vercel's ~4.5 MB request body limit.
-  - MongoDB TTL collections for rate limits and geocode cache (Q5) because Vercel serverless functions do not share in-memory state.
-  - `server/tests/setup.js` auto-detects local `mongod` on `PATH` (or `MONGOMS_SYSTEM_BINARY`) for `mongodb-memory-server` when available, falling back to binary download otherwise (local fastdl download timed out/reset).
+  - HttpOnly cookie + `Origin` allowlist + `X-Requested-With` (Q1).
+  - Direct-to-Cloudinary signed upload + post-upload verification via `cloudinary.api.resource` (Q3) to bypass Vercel's ~4.5 MB request body limit.
+  - MongoDB TTL collections for `RateLimitEvent` and `GeocodeCache` (Q5).
+  - Native `<dialog>` (`showModal()`) for the duplicate-issue modal for built-in top-layer, inert background, `Esc` dismissal, and focus restoration.
+  - Check `/api/reports/nearby` before uploading to Cloudinary on submit to reduce orphaned uploads when a user chooses an existing report.
 - **Open Questions:**
-  - Confirm `bcrypt` works cleanly on live Vercel Linux runtime at the Phase 1 Gate deploy (Q8).
-  - Nominatim `User-Agent` contact email/URL (needed when Phase 2 starts).
   - README "Why I built this" text (needed in Phase 4, Q11).
 - **How to Run & Test Locally:**
   - Install: `npm run install:all`
-  - Configure `.env` from `.env.example` (`MONGODB_URI`, `JWT_SECRET`, `CLIENT_ORIGIN`, `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`)
-  - Seed admin: `npm run seed:admin`
-  - Run dev (API + Vite): `npm run dev`
-  - Run checks: `npm run lint`, `npm run format:check`, `npm test`, `npm run build`
-- **Known Issues:** None blocking; `bcrypt` native build on Vercel still needs live deploy verification.
-- **Exact Next Step:** Owner deploys Phase 1 skeleton to Vercel, verifies `GET /api/health` and live citizen registration/login (`bcrypt`), and approves moving to Phase 2.
+  - Configure `.env` from `.env.example` (populate `MONGODB_URI`, `JWT_SECRET`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `NOMINATIM_USER_AGENT`, `ADMIN_*`)
+  - Run dev: `npm run dev` | Run checks: `npm run lint`, `npm run format:check`, `npm test`, `npm run build`
+- **Known Issues:** None blocking (remember to add `CLOUDINARY_*` and `NOMINATIM_USER_AGENT` env vars to Vercel before testing Phase 2 live).
+- **Exact Next Step:** Owner reviews Phase 2, verifies live upload/map if desired, and approves moving to Phase 3 (Admin Dashboard, Filters, Completion Photos, Stats & Upvotes).
 
 ---
 
-## Phase 1: Skeleton, Auth & Vercel Skeleton Deploy (CURRENT PHASE)
+## Phase 1: Skeleton, Auth & Vercel Skeleton Deploy
 
 - [x] Initialize Git repository, `.gitignore`, `.env.example`, root `package.json`, ESLint, and Prettier
 - [x] Scaffold `client/` (Vite + React 18 + Tailwind CSS) with approved WCAG AA design tokens & system font stack
@@ -43,22 +44,22 @@
 - [x] Implement `server/seed.js` (`npm run seed:admin`) reading admin credentials from env
 - [x] Build basic React layout, `AuthContext` (`GET /api/auth/me` restore), Login page, and Register page
 - [x] Write Phase 1 Vitest + Supertest suite (`mongodb-memory-server`) and verify all tests + ESLint pass
-- [ ] Deploy Phase 1 skeleton to Vercel and verify `/api/health` and live `bcrypt` register/login
+- [x] Deploy Phase 1 skeleton to Vercel and verify `/api/health` and live `bcrypt` register/login
 - [x] Write `docs/learning/phase-1.md` (including CSRF strategy explanation) and update Handoff Notes
-- [ ] **Phase 1 Gate:** Stop for owner review and approval
+- [x] **Phase 1 Gate:** Owner reviewed and approved
 
-## Phase 2: Direct Uploads, Geocoding, Duplicate Detection & Map
+## Phase 2: Direct Uploads, Geocoding, Duplicate Detection & Map (CURRENT PHASE)
 
-- [ ] Request Nominatim `User-Agent` contact string from owner for `.env`
-- [ ] Verify Cloudinary signing constraints vs. post-upload asset verification rules
-- [ ] Create `Report` model (`2dsphere` index, `city`, `locationSource`) and `GeocodeCache` (TTL) model
-- [ ] Implement `POST /api/uploads/sign` (rate-limited) and `uploadService.verifyAsset()`
-- [ ] Implement `geocodingService.js` (Nominatim, 4s timeout, TTL cache, graceful `null` fallback)
-- [ ] Implement `POST /api/reports`, `GET /api/reports/nearby` (`$geoNear`), `GET /api/reports` (paginated + slim `bbox`), and `GET /api/reports/:id`
-- [ ] Build Leaflet map component with status/severity accessible icons, labels, and distinct pin shapes
-- [ ] Build Report Submission flow (device geolocation + manual pin fallback, direct Cloudinary upload, duplicate warning modal) and Report Detail view
-- [ ] Write Phase 2 Vitest + Supertest tests (creation, validation, geocoding fallback, `$geoNear` duplicates, `bbox`)
-- [ ] Run lint & tests, write `docs/learning/phase-2.md` (explaining signed upload flow), and update Handoff Notes
+- [x] Request Nominatim `User-Agent` contact string from owner for `.env`
+- [x] Verify Cloudinary signing constraints vs. post-upload asset verification rules
+- [x] Create `Report` model (`2dsphere` index, `city`, `locationSource`) and `GeocodeCache` (TTL) model
+- [x] Implement `POST /api/uploads/sign` (rate-limited) and `uploadService.verifyAsset()`
+- [x] Implement `geocodingService.js` (Nominatim, 4s timeout, TTL cache, graceful `null` fallback)
+- [x] Implement `POST /api/reports`, `GET /api/reports/nearby` (`$geoNear`), `GET /api/reports` (paginated + slim `bbox`), and `GET /api/reports/:id`
+- [x] Build Leaflet map component with status/severity accessible icons, labels, and distinct pin shapes
+- [x] Build Report Submission flow (device geolocation + manual pin fallback, direct Cloudinary upload, duplicate warning modal) and Report Detail view
+- [x] Write Phase 2 Vitest + Supertest tests (creation, validation, geocoding fallback, `$geoNear` duplicates, `bbox`)
+- [x] Run lint & tests, write `docs/learning/phase-2.md` (explaining signed upload flow), and update Handoff Notes
 - [ ] **Phase 2 Gate:** Stop for owner review and approval
 
 ## Phase 3: Admin Dashboard, Filters, Completion Photos, Stats & Upvotes
