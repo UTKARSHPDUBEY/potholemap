@@ -10,9 +10,9 @@ if (process.env.NODE_ENV !== 'test') {
   dotenv.config({ path: path.resolve(__dirname, '../.env') });
 }
 
-function parseAllowedOrigins(rawOrigin) {
+function parseAllowedOrigins(rawOrigin, isProd) {
   if (!rawOrigin) {
-    return ['http://localhost:5173'];
+    return isProd ? [] : ['http://localhost:5173'];
   }
   return rawOrigin
     .split(',')
@@ -23,16 +23,20 @@ function parseAllowedOrigins(rawOrigin) {
 export function getEnv() {
   const nodeEnv = process.env.NODE_ENV || 'development';
   const isTest = nodeEnv === 'test';
+  const isProd = nodeEnv === 'production';
 
   return {
     NODE_ENV: nodeEnv,
-    IS_PROD: nodeEnv === 'production',
+    IS_PROD: isProd,
     IS_TEST: isTest,
     IS_VERCEL: process.env.VERCEL === '1',
     PORT: Number(process.env.PORT) || 5000,
     MONGODB_URI: process.env.MONGODB_URI || '',
     JWT_SECRET: process.env.JWT_SECRET || (isTest ? 'test-only-jwt-secret-not-for-production' : ''),
-    ALLOWED_ORIGINS: parseAllowedOrigins(process.env.CLIENT_ORIGIN),
+    ALLOWED_ORIGINS: parseAllowedOrigins(
+      process.env.CLIENT_ORIGIN || process.env.CORS_ORIGIN,
+      isProd
+    ),
     ADMIN_NAME: process.env.ADMIN_NAME || '',
     ADMIN_EMAIL: process.env.ADMIN_EMAIL || '',
     ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || '',

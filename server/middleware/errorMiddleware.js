@@ -46,6 +46,15 @@ export function errorMiddleware(err, _req, res, _next) {
     });
   }
 
+  if (err?.type === 'entity.parse.failed') {
+    return res.status(400).json({
+      error: {
+        code: 'INVALID_JSON',
+        message: 'Malformed JSON request body',
+      },
+    });
+  }
+
   if (err?.name === 'JsonWebTokenError' || err?.name === 'TokenExpiredError') {
     return res.status(401).json({
       error: {

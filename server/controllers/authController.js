@@ -4,10 +4,10 @@ import { getEnv } from '../config/env.js';
 import { loginUser, registerCitizen } from '../services/authService.js';
 
 function getCookieOptions() {
-  const { IS_PROD } = getEnv();
+  const { IS_PROD, IS_VERCEL } = getEnv();
   return {
     httpOnly: true,
-    secure: IS_PROD,
+    secure: IS_PROD || IS_VERCEL,
     sameSite: 'lax',
     path: '/',
   };
