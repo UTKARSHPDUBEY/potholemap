@@ -4,9 +4,11 @@ import dotenv from 'dotenv';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// Load root .env first, then server/.env if present (local dev convenience; Vercel injects process.env)
-dotenv.config({ path: path.resolve(__dirname, '../../.env') });
-dotenv.config({ path: path.resolve(__dirname, '../.env') });
+// Load root .env first, then server/.env in non-test environments so tests remain isolated from local .env
+if (process.env.NODE_ENV !== 'test') {
+  dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+  dotenv.config({ path: path.resolve(__dirname, '../.env') });
+}
 
 function parseAllowedOrigins(rawOrigin) {
   if (!rawOrigin) {
@@ -34,6 +36,12 @@ export function getEnv() {
     ADMIN_NAME: process.env.ADMIN_NAME || '',
     ADMIN_EMAIL: process.env.ADMIN_EMAIL || '',
     ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || '',
+    CLOUDINARY_CLOUD_NAME: isTest ? 'test-cloud' : process.env.CLOUDINARY_CLOUD_NAME || '',
+    CLOUDINARY_API_KEY: isTest ? 'test-api-key' : process.env.CLOUDINARY_API_KEY || '',
+    CLOUDINARY_API_SECRET: isTest ? 'test-api-secret' : process.env.CLOUDINARY_API_SECRET || '',
+    NOMINATIM_USER_AGENT: isTest
+      ? 'PotholeMap-Test/1.0 (test@example.com)'
+      : process.env.NOMINATIM_USER_AGENT || '',
   };
 }
 

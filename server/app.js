@@ -5,6 +5,8 @@ import helmet from 'helmet';
 import { csrfMiddleware, isOriginAllowed } from './middleware/csrfMiddleware.js';
 import { errorMiddleware, notFoundMiddleware } from './middleware/errorMiddleware.js';
 import authRoutes from './routes/authRoutes.js';
+import reportRoutes from './routes/reportRoutes.js';
+import uploadRoutes from './routes/uploadRoutes.js';
 
 const app = express();
 
@@ -36,6 +38,8 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api', csrfMiddleware);
 app.use('/api/auth', authRoutes);
+app.use('/api/uploads', uploadRoutes);
+app.use('/api/reports', reportRoutes);
 
 app.use(notFoundMiddleware);
 app.use(errorMiddleware);
