@@ -302,4 +302,19 @@ describe('Phase 1: Health, Auth, CSRF, and RBAC', () => {
       expect(loginRes.body.user.role).toBe(ROLES.ADMIN);
     });
   });
+
+  describe('Malformed JSON error sanitization', () => {
+    it('returns 400 INVALID_JSON without stack traces on malformed JSON body', async () => {
+      const res = await request(app)
+        .post('/api/auth/login')
+        .set('Origin', ALLOWED_ORIGIN)
+        .set('X-Requested-With', 'XMLHttpRequest')
+        .set('Content-Type', 'application/json')
+        .send('{"email":');
+
+      expect(res.status).toBe(400);
+      expect(res.body.error.code).toBe('INVALID_JSON');
+      expect(res.body.error.stack).toBeUndefined();
+    });
+  });
 });
