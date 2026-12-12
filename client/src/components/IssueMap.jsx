@@ -43,32 +43,40 @@ function MapBoundsController({ onBoundsChange }) {
   return null;
 }
 
-export function IssueMap() {
+export function IssueMap({ filters = {} }) {
+  const [bbox, setBbox] = useState('');
   const [markers, setMarkers] = useState([]);
   const [meta, setMeta] = useState({ count: 0, limit: 200, capped: false });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const requestSeqRef = useRef(0);
 
-  const handleBoundsChange = useCallback(async (bbox) => {
+  const handleBoundsChange = useCallback((nextBbox) => {
+    setBbox(nextBbox);
+  }, []);
+
+  useEffect(() => {
+    if (!bbox) return;
     const seq = ++requestSeqRef.current;
     setLoading(true);
     setError('');
 
-    try {
-      const data = await fetchBboxReports(bbox);
-      if (seq !== requestSeqRef.current) return;
-      setMarkers(data.reports || []);
-      setMeta(data.meta || { count: 0, limit: 200, capped: false });
-    } catch (err) {
-      if (seq !== requestSeqRef.current) return;
-      setError(err.message || 'Unable to load map markers right now.');
-    } finally {
-      if (seq === requestSeqRef.current) {
-        setLoading(false);
-      }
-    }
-  }, []);
+    fetchBboxReports(bbox, filters)
+      .then((data) => {
+        if (seq !== requestSeqRef.current) return;
+        setMarkers(data.reports || []);
+        setMeta(data.meta || { count: 0, limit: 200, capped: false });
+      })
+      .catch((err) => {
+        if (seq !== requestSeqRef.current) return;
+        setError(err.message || 'Unable to load map markers right now.');
+      })
+      .finally(() => {
+        if (seq === requestSeqRef.current) {
+          setLoading(false);
+        }
+      });
+  }, [bbox, filters]);
 
   return (
     <div className="space-y-3">
@@ -115,7 +123,8 @@ export function IssueMap() {
           role="status"
           className="px-4 py-2.5 rounded-md bg-status-progressBg border border-status-progressBorder text-sm text-navy font-medium"
         >
-          Showing up to {meta.limit} issues in this map area. Zoom in to see more detail.
+          Showing up to {meta.limit} issues in this map area. Zoom in or apply filters to narrow
+          results.
         </div>
       )}
 

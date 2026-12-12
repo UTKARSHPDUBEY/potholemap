@@ -10,7 +10,7 @@ export function Layout({ children }) {
       <footer className="border-t border-border-subtle bg-white/70 py-4 px-4 text-sm text-ink-muted">
         <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
           <span>PotholeMap — Civic Road Issue Tracker</span>
-          <span>Phase 2: Live Map &amp; Report Submission</span>
+          <span>Phase 3: Admin Dashboard, Filters &amp; Upvotes</span>
         </div>
       </footer>
     </div>

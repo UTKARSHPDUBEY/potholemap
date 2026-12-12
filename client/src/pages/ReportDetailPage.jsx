@@ -3,6 +3,7 @@ import { MapContainer, Marker, TileLayer } from 'react-leaflet';
 import { Link, useParams } from 'react-router-dom';
 import { fetchReportById } from '../api/reportApi.js';
 import { SeverityBadge, StatusBadge } from '../components/IssueBadges.jsx';
+import { UpvoteButton } from '../components/UpvoteButton.jsx';
 import { createIssueDivIcon, ISSUE_TYPE_LABELS } from '../utils/issueTokens.js';
 
 export function ReportDetailPage() {
@@ -109,20 +110,46 @@ export function ReportDetailPage() {
               </strong>
             </span>
             <span>Reported: {new Date(report.createdAt).toLocaleString()}</span>
+            {report.resolvedAt && (
+              <span>Resolved: {new Date(report.resolvedAt).toLocaleString()}</span>
+            )}
+          </div>
+
+          <div className="pt-1">
+            <UpvoteButton
+              report={report}
+              onUpdated={(_reportId, nextUpvotes) =>
+                setReport((prev) => ({ ...prev, upvotes: nextUpvotes }))
+              }
+            />
           </div>
         </header>
 
-        <figure className="space-y-2">
-          <img
-            src={report.photoUrl}
-            alt={`${issueLabel} reported at ${areaLabel}`}
-            className="w-full max-h-[420px] object-contain rounded-card border border-border-subtle bg-surface"
-          />
-          <figcaption className="text-xs text-ink-muted">
-            Submitted by {report.submittedBy?.name || 'Citizen'} · Upvotes:{' '}
-            {Array.isArray(report.upvotes) ? report.upvotes.length : 0}
-          </figcaption>
-        </figure>
+        <div className={`grid gap-4 ${report.completionPhotoUrl ? 'md:grid-cols-2' : ''}`}>
+          <figure className="space-y-2">
+            <img
+              src={report.photoUrl}
+              alt={`${issueLabel} reported at ${areaLabel}`}
+              className="w-full max-h-[380px] object-contain rounded-card border border-border-subtle bg-surface"
+            />
+            <figcaption className="text-xs text-ink-muted">
+              Reported photo · Submitted by {report.submittedBy?.name || 'Citizen'}
+            </figcaption>
+          </figure>
+
+          {report.completionPhotoUrl && (
+            <figure className="space-y-2">
+              <img
+                src={report.completionPhotoUrl}
+                alt={`Completed repair for ${issueLabel} at ${areaLabel}`}
+                className="w-full max-h-[380px] object-contain rounded-card border border-status-resolvedBorder bg-surface"
+              />
+              <figcaption className="text-xs font-medium text-status-resolvedText">
+                Completion (&ldquo;After&rdquo;) photo uploaded by admin
+              </figcaption>
+            </figure>
+          )}
+        </div>
 
         {report.description && (
           <section aria-labelledby="desc-heading" className="space-y-1">
