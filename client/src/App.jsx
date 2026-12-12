@@ -7,6 +7,8 @@ import { AdminPage } from './pages/AdminPage.jsx';
 import { HomePage } from './pages/HomePage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { RegisterPage } from './pages/RegisterPage.jsx';
+import { ReportDetailPage } from './pages/ReportDetailPage.jsx';
+import { SubmitReportPage } from './pages/SubmitReportPage.jsx';
 
 export default function App() {
   return (
@@ -15,6 +17,15 @@ export default function App() {
         <Layout>
           <Routes>
             <Route path="/" element={<HomePage />} />
+            <Route path="/reports/:id" element={<ReportDetailPage />} />
+            <Route
+              path="/submit"
+              element={
+                <ProtectedRoute allowedRoles={['citizen']}>
+                  <SubmitReportPage />
+                </ProtectedRoute>
+              }
+            />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route

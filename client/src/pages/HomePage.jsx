@@ -1,90 +1,160 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { fetchReportsList } from '../api/reportApi.js';
+import { SeverityBadge, StatusBadge } from '../components/IssueBadges.jsx';
+import { IssueMap } from '../components/IssueMap.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { ISSUE_TYPE_LABELS } from '../utils/issueTokens.js';
 
 export function HomePage() {
-  const { user, loading } = useAuth();
+  const { user } = useAuth();
+  const [recentReports, setRecentReports] = useState([]);
+  const [listLoading, setListLoading] = useState(true);
+  const [listError, setListError] = useState('');
 
   useEffect(() => {
-    document.title = 'Home | PotholeMap';
+    document.title = 'Issue Map | PotholeMap';
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetchReportsList({ page: 1, limit: 20 })
+      .then((data) => {
+        if (active) {
+          setRecentReports(data.reports || []);
+        }
+      })
+      .catch((err) => {
+        if (active) {
+          setListError(err.message || 'Unable to load report list.');
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setListLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (
-    <section aria-labelledby="home-heading" className="max-w-2xl mx-auto">
-      <div className="bg-white border border-border-subtle rounded-card p-6 shadow-sm">
-        <h1 id="home-heading" className="text-2xl font-bold text-ink">
-          PotholeMap
-        </h1>
-        <p className="mt-2 text-ink-muted">
-          Crowdsourced civic road issue reporter. Phase 1 establishes authentication, role-based
-          access control, and Vercel serverless deployment.
-        </p>
+    <div className="space-y-8">
+      <section aria-labelledby="map-heading" className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 id="map-heading" className="text-2xl font-bold text-ink">
+              Live Road Issues Map
+            </h1>
+            <p className="mt-1 text-sm text-ink-muted">
+              Browse reported potholes, broken streetlights, open manholes, and waterlogging.
+            </p>
+          </div>
 
-        <div className="mt-6 p-4 rounded-md bg-surface border border-border-subtle">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-ink-muted">
-            Current Session
+          {user?.role === 'citizen' && (
+            <Link
+              to="/submit"
+              className="inline-flex items-center justify-center min-h-[48px] px-5 py-2.5 rounded-md bg-action text-white font-semibold hover:bg-action-hover"
+            >
+              Report an Issue
+            </Link>
+          )}
+
+          {!user && (
+            <Link
+              to="/login"
+              state={{ from: { pathname: '/submit' } }}
+              className="inline-flex items-center justify-center min-h-[48px] px-5 py-2.5 rounded-md bg-action text-white font-semibold hover:bg-action-hover"
+            >
+              Sign In to Report
+            </Link>
+          )}
+        </div>
+
+        <IssueMap />
+      </section>
+
+      <section aria-labelledby="recent-list-heading" className="space-y-4">
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 id="recent-list-heading" className="text-xl font-bold text-ink">
+            Recent Reports (Accessible List)
           </h2>
-          {loading ? (
-            <p role="status" aria-live="polite" className="mt-2 text-sm text-ink-muted">
-              Restoring session…
-            </p>
-          ) : user ? (
-            <div className="mt-2 space-y-1 text-sm">
-              <p>
-                Signed in as <strong>{user.name}</strong> ({user.email})
-              </p>
-              <p>
-                Role:{' '}
-                <span className="inline-block px-2 py-0.5 rounded bg-navy text-white text-xs font-semibold uppercase">
-                  {user.role}
-                </span>
-              </p>
-            </div>
-          ) : (
-            <p className="mt-2 text-sm text-ink-muted">
-              You are browsing as a visitor. Sign in or create a citizen account to continue.
-            </p>
-          )}
+          <span className="text-xs text-ink-muted">
+            Keyboard &amp; screen-reader accessible companion to the map
+          </span>
         </div>
 
-        <div className="mt-6 flex flex-wrap gap-3">
-          {!loading && !user && (
-            <>
-              <Link
-                to="/login"
-                className="inline-flex items-center justify-center min-h-[48px] px-5 py-2.5 rounded-md bg-action text-white font-semibold hover:bg-action-hover"
-              >
-                Sign In
-              </Link>
-              <Link
-                to="/register"
-                className="inline-flex items-center justify-center min-h-[48px] px-5 py-2.5 rounded-md border border-border-strong bg-white text-ink font-semibold hover:bg-surface"
-              >
-                Create Citizen Account
-              </Link>
-            </>
-          )}
+        {listLoading && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="bg-white border border-border-subtle rounded-card p-6 text-sm text-ink-muted"
+          >
+            Loading reports…
+          </div>
+        )}
 
-          {!loading && user && (
-            <>
-              <Link
-                to="/account"
-                className="inline-flex items-center justify-center min-h-[48px] px-5 py-2.5 rounded-md bg-action text-white font-semibold hover:bg-action-hover"
-              >
-                View Account
-              </Link>
-              {user.role === 'admin' && (
-                <Link
-                  to="/admin"
-                  className="inline-flex items-center justify-center min-h-[48px] px-5 py-2.5 rounded-md border border-border-strong bg-white text-ink font-semibold hover:bg-surface"
+        {listError && (
+          <div
+            role="alert"
+            className="bg-status-openBg border border-status-openBorder rounded-card p-4 text-sm text-status-openText font-medium"
+          >
+            {listError}
+          </div>
+        )}
+
+        {!listLoading && !listError && recentReports.length === 0 && (
+          <div className="bg-white border border-border-subtle rounded-card p-6 text-sm text-ink-muted">
+            No road issues have been reported yet.
+          </div>
+        )}
+
+        {!listLoading && !listError && recentReports.length > 0 && (
+          <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {recentReports.map((report) => {
+              const issueLabel = ISSUE_TYPE_LABELS[report.issueType] || report.issueType;
+              const areaLabel = report.areaName || 'Unknown area';
+
+              return (
+                <li
+                  key={report._id}
+                  className="bg-white border border-border-subtle rounded-card p-4 shadow-sm flex flex-col justify-between gap-3"
                 >
-                  Admin Console
-                </Link>
-              )}
-            </>
-          )}
-        </div>
-      </div>
-    </section>
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="text-base font-bold text-ink">{issueLabel}</h3>
+                      <span className="text-xs text-ink-muted">
+                        {new Date(report.createdAt).toLocaleDateString()}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      <StatusBadge status={report.status} />
+                      <SeverityBadge severity={report.severity} />
+                    </div>
+
+                    <p className="text-sm text-ink-muted">
+                      Location: <strong className="text-ink">{areaLabel}</strong>
+                      {report.city ? `, ${report.city}` : ''}
+                    </p>
+                  </div>
+
+                  <div>
+                    <Link
+                      to={`/reports/${report._id}`}
+                      className="inline-flex items-center min-h-[44px] text-sm font-semibold text-action underline underline-offset-2"
+                    >
+                      View report details
+                    </Link>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+    </div>
   );
 }

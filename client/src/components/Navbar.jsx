@@ -78,9 +78,17 @@ export function Navbar() {
           <ul className="flex flex-col md:flex-row md:items-center gap-1 md:gap-2">
             <li>
               <NavLink to="/" end className={navLinkClass} onClick={() => setMenuOpen(false)}>
-                Home
+                Live Map
               </NavLink>
             </li>
+
+            {!loading && user?.role === 'citizen' && (
+              <li>
+                <NavLink to="/submit" className={navLinkClass} onClick={() => setMenuOpen(false)}>
+                  Report Issue
+                </NavLink>
+              </li>
+            )}
 
             {!loading && !user && (
               <>
