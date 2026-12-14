@@ -80,9 +80,9 @@ export function IssueMap({ filters = {} }) {
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted bg-white border border-border-subtle rounded-card px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted bg-white border border-border-subtle rounded-card px-4 py-2.5 shadow-sm">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="font-semibold text-ink">Map Legend:</span>
+          <span className="font-bold text-ink">Legend:</span>
           <span className="inline-flex items-center gap-1.5">
             <span
               aria-hidden="true"
@@ -90,7 +90,7 @@ export function IssueMap({ filters = {} }) {
             >
               !
             </span>
-            Open (Circle)
+            Open
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span
@@ -99,7 +99,7 @@ export function IssueMap({ filters = {} }) {
             >
               <span className="-rotate-45">•</span>
             </span>
-            In Progress (Diamond)
+            In Progress
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span
@@ -108,20 +108,24 @@ export function IssueMap({ filters = {} }) {
             >
               ✓
             </span>
-            Resolved (Square)
+            Resolved
           </span>
-          <span>Corner badge 1–4 = Severity</span>
+          <span className="hidden sm:inline text-ink-muted">· Pip 1–4 = Severity</span>
         </div>
 
-        <div role="status" aria-live="polite" className="font-medium text-ink">
-          {loading ? 'Updating map…' : `${meta.count} issue${meta.count === 1 ? '' : 's'} in view`}
+        <div
+          role="status"
+          aria-live="polite"
+          className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface border border-border-subtle font-semibold text-ink tabular-nums"
+        >
+          {loading ? 'Updating map…' : `${meta.count} visible`}
         </div>
       </div>
 
       {meta.capped && (
         <div
           role="status"
-          className="px-4 py-2.5 rounded-md bg-status-progressBg border border-status-progressBorder text-sm text-navy font-medium"
+          className="px-4 py-2.5 rounded-card bg-status-progressBg border border-status-progressBorder text-sm text-navy font-medium"
         >
           Showing up to {meta.limit} issues in this map area. Zoom in or apply filters to narrow
           results.
@@ -131,7 +135,7 @@ export function IssueMap({ filters = {} }) {
       {error && (
         <div
           role="alert"
-          className="px-4 py-2.5 rounded-md bg-status-openBg border border-status-openBorder text-sm text-status-openText font-medium"
+          className="px-4 py-2.5 rounded-card bg-status-openBg border border-status-openBorder text-sm text-status-openText font-medium"
         >
           {error}
         </div>
@@ -141,7 +145,7 @@ export function IssueMap({ filters = {} }) {
         <MapContainer
           center={DEFAULT_MAP_CENTER}
           zoom={DEFAULT_MAP_ZOOM}
-          className="h-[420px] md:h-[500px] w-full z-0"
+          className="h-[380px] md:h-[460px] lg:h-[540px] w-full z-0"
           scrollWheelZoom
         >
           <TileLayer
@@ -163,7 +167,7 @@ export function IssueMap({ filters = {} }) {
                 title={`${issueLabel} — ${report.status}, ${report.severity} severity`}
               >
                 <Popup>
-                  <div className="space-y-2 min-w-[180px] text-ink">
+                  <div className="space-y-2 min-w-[190px] text-ink">
                     <p className="font-bold text-sm m-0">{issueLabel}</p>
                     <div className="flex flex-wrap gap-1.5">
                       <StatusBadge status={report.status} />
