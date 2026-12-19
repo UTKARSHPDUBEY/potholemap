@@ -1,12 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchReportsList } from '../api/reportApi.js';
-import { MapPinIcon, PlusIcon } from '../components/Icons.jsx';
 import { SeverityBadge, StatusBadge } from '../components/IssueBadges.jsx';
 import { IssueMap } from '../components/IssueMap.jsx';
-import { LocationSourceBadge } from '../components/LocationSourceBadge.jsx';
 import { EMPTY_FILTERS, ReportFilterBar } from '../components/ReportFilterBar.jsx';
-import { ReportThumbnail } from '../components/ReportThumbnail.jsx';
 import { UpvoteButton } from '../components/UpvoteButton.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { ISSUE_TYPE_LABELS } from '../utils/issueTokens.js';
@@ -21,7 +18,7 @@ export function HomePage() {
   const [listError, setListError] = useState('');
 
   useEffect(() => {
-    document.title = 'Issue Map | PotholeMap';
+    document.title = 'Live Issue Map | PotholeMap';
   }, []);
 
   useEffect(() => {
@@ -69,228 +66,233 @@ export function HomePage() {
   };
 
   return (
-    <div className="space-y-6 sm:space-y-8">
-      {/* Compact Civic Hero Banner */}
-      <section
-        aria-labelledby="map-heading"
-        className="bg-white/90 backdrop-blur-sm border border-border-subtle rounded-panel p-5 sm:p-6 shadow-card"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-1.5 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-action-soft border border-[#BFDBFE] text-xs font-bold text-[#1E40AF]">
-              <MapPinIcon className="w-3.5 h-3.5" />
-              <span>Public Infrastructure Tracker</span>
-              <span className="text-ink-subtle">·</span>
-              <span className="tabular-nums">{pagination.total} reports logged</span>
-            </div>
-            <h1
-              id="map-heading"
-              className="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink"
-            >
-              Live Road Issues Map
-            </h1>
-            <p className="text-sm sm:text-base text-ink-muted">
-              Track potholes, broken streetlights, open manholes, and waterlogging from citizen
-              report to verified repair.
-            </p>
+    <div className="space-y-12">
+      {/* Sharp Dark Hero */}
+      <section aria-labelledby="hero-heading" className="pt-2 sm:pt-4 space-y-8">
+        <div className="max-w-3xl space-y-5">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/[0.1] text-xs font-medium text-accent-bright">
+            <span aria-hidden="true" className="w-2 h-2 rounded-full bg-accent-soft" />
+            <span>Crowdsourced Civic Infrastructure Tracking</span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            {user?.role === 'citizen' && (
-              <Link
-                to="/submit"
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-cta text-white text-sm font-semibold hover:bg-cta-hover transition-colors shadow-sm"
-              >
-                <PlusIcon className="w-4 h-4 shrink-0" />
-                <span>Report an Issue</span>
-              </Link>
-            )}
+          <h1
+            id="hero-heading"
+            className="text-4xl sm:text-5xl font-light tracking-[-0.03em] text-white leading-[1.1]"
+          >
+            Pin road hazards. <strong className="font-bold text-white">Track real repairs.</strong>
+          </h1>
 
-            {user?.role === 'admin' && (
+          <p className="text-base sm:text-lg text-ink-secondary leading-relaxed max-w-2xl">
+            Photograph potholes, broken streetlights, open manholes, and waterlogging on a live
+            geospatial map—and follow every report from submission to verified completion photo.
+          </p>
+
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            {user?.role === 'admin' ? (
               <Link
                 to="/admin"
-                className="inline-flex items-center justify-center min-h-[48px] px-5 py-2.5 rounded-xl bg-action text-white text-sm font-semibold hover:bg-action-hover transition-colors shadow-sm"
+                className="inline-flex items-center justify-center min-h-[48px] px-6 py-2.5 rounded-full btn-primary-pill text-sm font-semibold transition-all"
               >
                 Open Admin Console
               </Link>
-            )}
-
-            {!user && (
+            ) : (
               <Link
-                to="/login"
-                state={{ from: { pathname: '/submit' } }}
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl bg-action text-white text-sm font-semibold hover:bg-action-hover transition-colors shadow-sm"
+                to={user?.role === 'citizen' ? '/submit' : '/login'}
+                state={user ? undefined : { from: { pathname: '/submit' } }}
+                className="inline-flex items-center justify-center min-h-[48px] px-6 py-2.5 rounded-full btn-primary-pill text-sm font-semibold transition-all"
               >
-                <PlusIcon className="w-4 h-4 shrink-0" />
-                <span>Sign In to Report</span>
+                Report an Issue
               </Link>
             )}
+
+            <a
+              href="#live-map-section"
+              className="inline-flex items-center justify-center min-h-[48px] px-6 py-2.5 rounded-full btn-secondary-pill text-sm font-medium transition-colors"
+            >
+              Explore Map
+            </a>
+          </div>
+        </div>
+
+        {/* Bento Capability Highlights (grounded strictly in real v1 features) */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="bento-card rounded-bento p-5 space-y-1.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-accent-bright">
+              Geospatial Deduplication
+            </p>
+            <h2 className="text-base font-semibold text-white">25 m Nearby Check</h2>
+            <p className="text-sm text-ink-secondary leading-relaxed">
+              MongoDB <code className="text-ink-subtle">$geoNear</code> checks active issues nearby
+              before upload so citizens can upvote instead of duplicating.
+            </p>
+          </div>
+
+          <div className="bento-card rounded-bento p-5 space-y-1.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-accent-bright">
+              Direct Cloud Media
+            </p>
+            <h2 className="text-base font-semibold text-white">Signed 5 MB Photo Verification</h2>
+            <p className="text-sm text-ink-secondary leading-relaxed">
+              Photos upload directly from your browser to Cloudinary and are verified server-side
+              for format, folder, and byte limits.
+            </p>
+          </div>
+
+          <div className="bento-card rounded-bento p-5 space-y-1.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-accent-bright">
+              Public Accountability
+            </p>
+            <h2 className="text-base font-semibold text-white">Before &amp; After Proof</h2>
+            <p className="text-sm text-ink-secondary leading-relaxed">
+              Every marker pairs shape, icon, and text labels for accessibility, while resolved
+              reports support admin completion photos.
+            </p>
           </div>
         </div>
       </section>
 
-      {/* Shared Map + List Filter Bar */}
-      <ReportFilterBar
-        filters={filters}
-        onApply={handleApplyFilters}
-        onReset={handleResetFilters}
-        heading="Filter map & feed"
-      />
-
-      {/* Responsive Split View: Interactive Map + Accessible Feed */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-7 lg:sticky lg:top-24">
-          <IssueMap filters={filters} />
+      {/* Live Map + Integrated Filter Bar */}
+      <section
+        id="live-map-section"
+        aria-labelledby="map-heading"
+        className="space-y-4 scroll-mt-20"
+      >
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="map-heading" className="text-2xl font-bold tracking-[-0.02em] text-white">
+              Live Road Issues Map
+            </h2>
+            <p className="mt-1 text-sm text-ink-secondary">
+              Pan or zoom to inspect reported issues. Filters apply to both the map and the list
+              below.
+            </p>
+          </div>
         </div>
 
-        <section aria-labelledby="recent-list-heading" className="lg:col-span-5 space-y-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 px-1">
-            <h2 id="recent-list-heading" className="text-lg font-extrabold text-ink">
-              Issue Feed{' '}
-              <span className="text-sm font-semibold text-ink-muted tabular-nums">
-                ({pagination.total})
-              </span>
-            </h2>
-            <span className="text-xs text-ink-muted">Accessible list synced with filters</span>
+        <ReportFilterBar
+          filters={filters}
+          onApply={handleApplyFilters}
+          onReset={handleResetFilters}
+          heading="Filter map & list"
+        />
+
+        <IssueMap filters={filters} />
+      </section>
+
+      {/* Bento Reports List */}
+      <section aria-labelledby="recent-list-heading" className="space-y-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="recent-list-heading" className="text-xl font-bold tracking-[-0.02em] text-white">
+            Reports Feed{' '}
+            <span className="text-sm font-medium text-ink-secondary">({pagination.total})</span>
+          </h2>
+          <span className="text-xs text-ink-secondary">
+            Keyboard &amp; screen-reader accessible view synced with map filters
+          </span>
+        </div>
+
+        {listLoading && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="bento-card rounded-bento p-6 text-sm text-ink-secondary"
+          >
+            Loading reports…
           </div>
+        )}
 
-          {listLoading && (
-            <div
-              role="status"
-              aria-live="polite"
-              className="bg-white border border-border-subtle rounded-panel p-6 text-sm text-ink-muted shadow-card flex items-center gap-3"
-            >
-              <span
-                aria-hidden="true"
-                className="w-4 h-4 rounded-full border-2 border-action border-t-transparent animate-spin"
-              />
-              <span>Loading road issue reports…</span>
-            </div>
-          )}
+        {listError && (
+          <div
+            role="alert"
+            className="rounded-bento bg-rose-500/15 border border-rose-400/40 p-4 text-sm text-rose-200 font-medium"
+          >
+            {listError}
+          </div>
+        )}
 
-          {listError && (
-            <div
-              role="alert"
-              className="bg-status-openBg border border-status-openBorder rounded-panel p-4 text-sm text-status-openText font-medium"
-            >
-              {listError}
-            </div>
-          )}
+        {!listLoading && !listError && reports.length === 0 && (
+          <div className="bento-card rounded-bento p-6 text-sm text-ink-secondary">
+            No road issues match the current filters.
+          </div>
+        )}
 
-          {!listLoading && !listError && reports.length === 0 && (
-            <div className="bg-white border border-border-subtle rounded-panel p-8 text-center space-y-2 shadow-card">
-              <p className="text-base font-bold text-ink">No matching reports</p>
-              <p className="text-sm text-ink-muted">
-                No road issues match your active filters. Try clearing a filter or zooming out on
-                the map.
-              </p>
-            </div>
-          )}
+        {!listLoading && !listError && reports.length > 0 && (
+          <>
+            <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {reports.map((report) => {
+                const issueLabel = ISSUE_TYPE_LABELS[report.issueType] || report.issueType;
+                const areaLabel = report.areaName || 'Unknown area';
 
-          {!listLoading && !listError && reports.length > 0 && (
-            <>
-              <ul className="space-y-4">
-                {reports.map((report) => {
-                  const issueLabel = ISSUE_TYPE_LABELS[report.issueType] || report.issueType;
-                  const areaLabel = report.areaName || 'Unknown area';
+                return (
+                  <li
+                    key={report._id}
+                    className="bento-card rounded-bento p-5 flex flex-col justify-between gap-4 hover:border-white/[0.16] transition-colors"
+                  >
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="text-base font-semibold text-white">{issueLabel}</h3>
+                        <span className="text-xs text-ink-secondary">
+                          {new Date(report.createdAt).toLocaleDateString()}
+                        </span>
+                      </div>
 
-                  return (
-                    <li
-                      key={report._id}
-                      className="group bg-white border border-border-subtle rounded-panel overflow-hidden shadow-card hover:border-[#BFDBFE] transition-all flex flex-col"
-                    >
+                      <div className="flex flex-wrap gap-2">
+                        <StatusBadge status={report.status} />
+                        <SeverityBadge severity={report.severity} />
+                      </div>
+
+                      <p className="text-sm text-ink-secondary">
+                        Locality:{' '}
+                        <strong className="text-ink-subtle font-medium">{areaLabel}</strong>
+                        {report.city ? `, ${report.city}` : ''}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/[0.08]">
                       <Link
                         to={`/reports/${report._id}`}
-                        className="block focus-visible:outline-offset-[-3px]"
+                        className="inline-flex items-center min-h-[40px] text-sm font-semibold text-accent-bright hover:text-white underline underline-offset-4 transition-colors"
                       >
-                        <ReportThumbnail
-                          src={report.photoUrl}
-                          alt={`${issueLabel} at ${areaLabel}`}
-                          aspectClass="aspect-[16/9]"
-                        />
+                        View details &rarr;
                       </Link>
+                      <UpvoteButton report={report} onUpdated={handleUpvoteUpdated} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
 
-                      <div className="p-4 sm:p-5 space-y-3 flex-1 flex flex-col justify-between">
-                        <div className="space-y-2.5">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <h3 className="text-base font-bold text-ink">
-                              <Link
-                                to={`/reports/${report._id}`}
-                                className="hover:text-action transition-colors"
-                              >
-                                {issueLabel}
-                              </Link>
-                            </h3>
-                            <span className="text-xs font-medium text-ink-muted tabular-nums">
-                              {new Date(report.createdAt).toLocaleDateString()}
-                            </span>
-                          </div>
-
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <StatusBadge status={report.status} />
-                            <SeverityBadge severity={report.severity} />
-                            <LocationSourceBadge source={report.locationSource} />
-                          </div>
-
-                          <p className="text-sm text-ink-muted">
-                            <strong className="text-ink font-semibold">{areaLabel}</strong>
-                            {report.city ? `, ${report.city}` : ''}
-                          </p>
-
-                          {report.description && (
-                            <p className="text-sm text-ink-muted line-clamp-2">
-                              {report.description}
-                            </p>
-                          )}
-                        </div>
-
-                        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border-subtle">
-                          <Link
-                            to={`/reports/${report._id}`}
-                            className="inline-flex items-center min-h-[40px] text-sm font-semibold text-action hover:text-action-hover underline underline-offset-2"
-                          >
-                            View details &rarr;
-                          </Link>
-                          <UpvoteButton report={report} onUpdated={handleUpvoteUpdated} />
-                        </div>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-
-              {pagination.totalPages > 1 && (
-                <nav
-                  aria-label="Reports pagination"
-                  className="flex flex-wrap items-center justify-between gap-3 pt-2 bg-white border border-border-subtle rounded-card px-4 py-3 shadow-sm"
-                >
-                  <span className="text-sm font-medium text-ink-muted tabular-nums">
-                    Page {pagination.page} of {pagination.totalPages}
-                  </span>
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      disabled={page <= 1}
-                      onClick={() => setPage((p) => Math.max(1, p - 1))}
-                      className="min-h-[44px] px-4 py-2 rounded-xl border border-border-strong bg-white text-sm font-semibold text-ink hover:bg-surface disabled:opacity-50 cursor-pointer"
-                    >
-                      Previous
-                    </button>
-                    <button
-                      type="button"
-                      disabled={page >= pagination.totalPages}
-                      onClick={() => setPage((p) => p + 1)}
-                      className="min-h-[44px] px-4 py-2 rounded-xl border border-border-strong bg-white text-sm font-semibold text-ink hover:bg-surface disabled:opacity-50 cursor-pointer"
-                    >
-                      Next
-                    </button>
-                  </div>
-                </nav>
-              )}
-            </>
-          )}
-        </section>
-      </div>
+            {pagination.totalPages > 1 && (
+              <nav
+                aria-label="Reports pagination"
+                className="flex flex-wrap items-center justify-between gap-3 pt-2"
+              >
+                <span className="text-sm text-ink-secondary">
+                  Page {pagination.page} of {pagination.totalPages}
+                </span>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={page <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className="min-h-[42px] px-4 py-2 rounded-full btn-secondary-pill text-sm font-medium disabled:opacity-45 transition-colors"
+                  >
+                    Previous
+                  </button>
+                  <button
+                    type="button"
+                    disabled={page >= pagination.totalPages}
+                    onClick={() => setPage((p) => p + 1)}
+                    className="min-h-[42px] px-4 py-2 rounded-full btn-secondary-pill text-sm font-medium disabled:opacity-45 transition-colors"
+                  >
+                    Next
+                  </button>
+                </div>
+              </nav>
+            )}
+          </>
+        )}
+      </section>
     </div>
   );
 }

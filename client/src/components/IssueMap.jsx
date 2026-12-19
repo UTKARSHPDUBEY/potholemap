@@ -4,11 +4,12 @@ import { Link } from 'react-router-dom';
 import { fetchBboxReports } from '../api/reportApi.js';
 import {
   createIssueDivIcon,
+  DARK_TILE_ATTRIBUTION,
+  DARK_TILE_URL,
   DEFAULT_MAP_CENTER,
   DEFAULT_MAP_ZOOM,
   ISSUE_TYPE_LABELS,
 } from '../utils/issueTokens.js';
-import { LayersIcon } from './Icons.jsx';
 import { SeverityBadge, StatusBadge } from './IssueBadges.jsx';
 
 function formatBboxFromBounds(bounds) {
@@ -81,62 +82,51 @@ export function IssueMap({ filters = {} }) {
 
   return (
     <div className="space-y-3">
-      {/* Legend + Live viewport status strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white/90 backdrop-blur-sm border border-border-subtle rounded-card px-4 py-3 shadow-sm text-xs">
-        <div className="flex flex-wrap items-center gap-3 text-ink-muted">
-          <span className="inline-flex items-center gap-1.5 font-bold text-ink">
-            <LayersIcon className="w-4 h-4 text-action" />
-            Pin Key:
-          </span>
-          <span className="inline-flex items-center gap-1.5 font-medium text-ink">
+      {/* Legend & viewport telemetry bar */}
+      <div className="bento-card rounded-card px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-ink-secondary">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <span className="font-semibold text-ink">Marker Legend:</span>
+          <span className="inline-flex items-center gap-1.5 text-rose-200">
             <span
               aria-hidden="true"
-              className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-status-openAccent text-white text-[10px] font-bold"
+              className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-bold border border-white/60"
             >
               !
             </span>
             Open (Circle)
           </span>
-          <span className="inline-flex items-center gap-1.5 font-medium text-ink">
+          <span className="inline-flex items-center gap-1.5 text-amber-200">
             <span
               aria-hidden="true"
-              className="inline-flex items-center justify-center w-4 h-4 rotate-45 bg-status-progressAccent text-white text-[10px] font-bold rounded-[2px]"
+              className="inline-flex items-center justify-center w-4 h-4 rotate-45 bg-amber-500 text-obsidian text-[10px] font-bold border border-obsidian"
             >
               <span className="-rotate-45">•</span>
             </span>
             In Progress (Diamond)
           </span>
-          <span className="inline-flex items-center gap-1.5 font-medium text-ink">
+          <span className="inline-flex items-center gap-1.5 text-emerald-200">
             <span
               aria-hidden="true"
-              className="inline-flex items-center justify-center w-4 h-4 rounded bg-status-resolvedAccent text-white text-[10px] font-bold"
+              className="inline-flex items-center justify-center w-4 h-4 rounded bg-emerald-500 text-obsidian text-[10px] font-bold"
             >
               ✓
             </span>
             Resolved (Square)
           </span>
-          <span className="text-ink-subtle">· Ring 1–4 = Severity</span>
+          <span className="text-ink-subtle">Corner pip 1–4 = Severity</span>
         </div>
 
-        <div
-          role="status"
-          aria-live="polite"
-          className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface border border-border-subtle font-semibold text-ink tabular-nums"
-        >
-          <span
-            aria-hidden="true"
-            className={`w-2 h-2 rounded-full ${loading ? 'bg-action animate-pulse' : 'bg-status-resolvedAccent'}`}
-          />
-          <span>
-            {loading ? 'Updating map…' : `${meta.count} pin${meta.count === 1 ? '' : 's'} in view`}
-          </span>
+        <div role="status" aria-live="polite" className="font-medium text-accent-bright">
+          {loading
+            ? 'Updating viewport…'
+            : `${meta.count} issue${meta.count === 1 ? '' : 's'} in view`}
         </div>
       </div>
 
       {meta.capped && (
         <div
           role="status"
-          className="px-4 py-2.5 rounded-xl bg-status-progressBg border border-status-progressBorder text-sm text-status-progressText font-medium"
+          className="px-4 py-2.5 rounded-card bg-amber-500/15 border border-amber-400/40 text-sm text-amber-200 font-medium"
         >
           Showing up to {meta.limit} issues in this map area. Zoom in or apply filters to narrow
           results.
@@ -146,56 +136,72 @@ export function IssueMap({ filters = {} }) {
       {error && (
         <div
           role="alert"
-          className="px-4 py-2.5 rounded-xl bg-status-openBg border border-status-openBorder text-sm text-status-openText font-medium"
+          className="px-4 py-2.5 rounded-card bg-rose-500/15 border border-rose-400/40 text-sm text-rose-200 font-medium"
         >
           {error}
         </div>
       )}
 
-      <div className="rounded-panel overflow-hidden border border-border-subtle shadow-card bg-white relative">
-        <MapContainer
-          center={DEFAULT_MAP_CENTER}
-          zoom={DEFAULT_MAP_ZOOM}
-          className="h-[420px] lg:h-[600px] w-full z-0"
-          scrollWheelZoom
-        >
-          <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          />
+      {/* Floating dark glass browser-like frame with ambient violet glow */}
+      <div className="relative">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-x-6 -bottom-4 h-24 bg-gradient-to-t from-accent-violet/20 via-accent-indigo/10 to-transparent blur-2xl"
+        />
+        <div className="relative rounded-bento overflow-hidden border border-white/[0.12] bg-[#0B0B12]/90 shadow-frame">
+          <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/[0.08] bg-white/[0.02]">
+            <div className="flex items-center gap-2" aria-hidden="true">
+              <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
+              <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
+              <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
+            </div>
+            <span className="text-[11px] font-medium tracking-wide text-ink-secondary">
+              Geospatial Viewport · Bounded 200-Marker Query
+            </span>
+            <span className="text-[11px] font-semibold text-emerald-300">Live</span>
+          </div>
 
-          <MapBoundsController onBoundsChange={handleBoundsChange} />
+          <MapContainer
+            center={DEFAULT_MAP_CENTER}
+            zoom={DEFAULT_MAP_ZOOM}
+            className="h-[420px] md:h-[520px] w-full z-0"
+            scrollWheelZoom
+          >
+            <TileLayer attribution={DARK_TILE_ATTRIBUTION} url={DARK_TILE_URL} />
 
-          {markers.map((report) => {
-            const [lng, lat] = report.location.coordinates;
-            const issueLabel = ISSUE_TYPE_LABELS[report.issueType] || report.issueType;
+            <MapBoundsController onBoundsChange={handleBoundsChange} />
 
-            return (
-              <Marker
-                key={report._id}
-                position={[lat, lng]}
-                icon={createIssueDivIcon(report)}
-                title={`${issueLabel} — ${report.status}, ${report.severity} severity`}
-              >
-                <Popup>
-                  <div className="space-y-2.5 min-w-[200px] text-ink">
-                    <p className="font-bold text-sm m-0">{issueLabel}</p>
-                    <div className="flex flex-wrap gap-1.5">
-                      <StatusBadge status={report.status} />
-                      <SeverityBadge severity={report.severity} />
+            {markers.map((report) => {
+              const [lng, lat] = report.location.coordinates;
+              const issueLabel = ISSUE_TYPE_LABELS[report.issueType] || report.issueType;
+
+              return (
+                <Marker
+                  key={report._id}
+                  position={[lat, lng]}
+                  icon={createIssueDivIcon(report)}
+                  title={`${issueLabel} — ${report.status}, ${report.severity} severity`}
+                >
+                  <Popup>
+                    <div className="space-y-2.5 min-w-[190px] text-ink">
+                      <p className="font-bold text-sm m-0 text-white">{issueLabel}</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        <StatusBadge status={report.status} />
+                        <SeverityBadge severity={report.severity} />
+                      </div>
+                      <Link
+                        to={`/reports/${report._id}`}
+                        className="inline-block text-xs font-semibold text-accent-bright underline underline-offset-2 hover:text-white"
+                      >
+                        View full report &rarr;
+                      </Link>
                     </div>
-                    <Link
-                      to={`/reports/${report._id}`}
-                      className="inline-flex items-center justify-center w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-action text-white text-xs font-semibold hover:bg-action-hover transition-colors"
-                    >
-                      View full report &rarr;
-                    </Link>
-                  </div>
-                </Popup>
-              </Marker>
-            );
-          })}
-        </MapContainer>
+                  </Popup>
+                </Marker>
+              );
+            })}
+          </MapContainer>
+        </div>
       </div>
     </div>
   );

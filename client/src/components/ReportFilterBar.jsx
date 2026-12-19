@@ -1,6 +1,5 @@
 import { useEffect, useId, useState } from 'react';
 import { ISSUE_TYPE_OPTIONS, SEVERITY_META, STATUS_META } from '../utils/issueTokens.js';
-import { FilterIcon } from './Icons.jsx';
 
 export const EMPTY_FILTERS = {
   area: '',
@@ -37,33 +36,28 @@ export function ReportFilterBar({ filters, onApply, onReset, heading = 'Filter r
     onReset();
   };
 
-  const activeCount = [filters.area, filters.issueType, filters.status, filters.severity].filter(
-    Boolean
-  ).length;
+  const hasActiveFilters = Boolean(
+    filters.area || filters.issueType || filters.status || filters.severity
+  );
+
+  const controlClass =
+    'w-full min-h-[42px] px-3.5 py-1.5 rounded-full bg-panel-input border border-white/[0.12] hover:border-white/[0.22] focus:border-accent-soft text-sm text-ink placeholder:text-ink-secondary/70 transition-colors';
 
   return (
-    <search className="bg-white/90 backdrop-blur-sm border border-border-subtle rounded-panel p-4 sm:p-5 shadow-card">
+    <search className="bento-card rounded-bento p-4 sm:p-5">
       <form onSubmit={handleSubmit} aria-labelledby={headingId} className="space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-action-soft text-action">
-              <FilterIcon className="w-4 h-4" />
-            </span>
-            <h2 id={headingId} className="text-sm font-bold text-ink">
-              {heading}
-            </h2>
-            {activeCount > 0 && (
-              <span className="px-2 py-0.5 rounded-full bg-action text-white text-xs font-bold tabular-nums">
-                {activeCount} active
-              </span>
-            )}
-          </div>
-
-          {activeCount > 0 && (
+          <h2
+            id={headingId}
+            className="text-xs font-semibold uppercase tracking-wider text-ink-subtle"
+          >
+            {heading}
+          </h2>
+          {hasActiveFilters && (
             <button
               type="button"
               onClick={handleReset}
-              className="text-xs font-semibold text-action hover:text-action-hover underline underline-offset-2 min-h-[36px] px-2 cursor-pointer"
+              className="text-xs font-semibold text-accent-bright underline underline-offset-2 min-h-[32px] px-2 hover:text-white"
             >
               Clear all filters
             </button>
@@ -72,8 +66,8 @@ export function ReportFilterBar({ filters, onApply, onReset, heading = 'Filter r
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
           <div>
-            <label htmlFor={areaId} className="block text-xs font-semibold text-ink-muted mb-1">
-              Area / Locality / City
+            <label htmlFor={areaId} className="block text-xs font-medium text-ink-secondary mb-1.5">
+              Area / City
             </label>
             <input
               id={areaId}
@@ -83,12 +77,12 @@ export function ReportFilterBar({ filters, onApply, onReset, heading = 'Filter r
               onChange={(e) => setDraft((prev) => ({ ...prev, area: e.target.value }))}
               placeholder="e.g. Indiranagar"
               enterKeyHint="search"
-              className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-border-strong bg-white text-sm text-ink hover:border-ink-muted transition-colors"
+              className={controlClass}
             />
           </div>
 
           <div>
-            <label htmlFor={typeId} className="block text-xs font-semibold text-ink-muted mb-1">
+            <label htmlFor={typeId} className="block text-xs font-medium text-ink-secondary mb-1.5">
               Issue Type
             </label>
             <select
@@ -96,7 +90,7 @@ export function ReportFilterBar({ filters, onApply, onReset, heading = 'Filter r
               name="issueType"
               value={draft.issueType}
               onChange={handleSelectChange('issueType')}
-              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-border-strong bg-white text-sm text-ink hover:border-ink-muted transition-colors cursor-pointer"
+              className={controlClass}
             >
               <option value="">All types</option>
               {ISSUE_TYPE_OPTIONS.map((opt) => (
@@ -108,7 +102,10 @@ export function ReportFilterBar({ filters, onApply, onReset, heading = 'Filter r
           </div>
 
           <div>
-            <label htmlFor={statusId} className="block text-xs font-semibold text-ink-muted mb-1">
+            <label
+              htmlFor={statusId}
+              className="block text-xs font-medium text-ink-secondary mb-1.5"
+            >
               Status
             </label>
             <select
@@ -116,7 +113,7 @@ export function ReportFilterBar({ filters, onApply, onReset, heading = 'Filter r
               name="status"
               value={draft.status}
               onChange={handleSelectChange('status')}
-              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-border-strong bg-white text-sm text-ink hover:border-ink-muted transition-colors cursor-pointer"
+              className={controlClass}
             >
               <option value="">All statuses</option>
               {Object.entries(STATUS_META).map(([value, meta]) => (
@@ -128,7 +125,10 @@ export function ReportFilterBar({ filters, onApply, onReset, heading = 'Filter r
           </div>
 
           <div>
-            <label htmlFor={severityId} className="block text-xs font-semibold text-ink-muted mb-1">
+            <label
+              htmlFor={severityId}
+              className="block text-xs font-medium text-ink-secondary mb-1.5"
+            >
               Severity
             </label>
             <select
@@ -136,7 +136,7 @@ export function ReportFilterBar({ filters, onApply, onReset, heading = 'Filter r
               name="severity"
               value={draft.severity}
               onChange={handleSelectChange('severity')}
-              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-border-strong bg-white text-sm text-ink hover:border-ink-muted transition-colors cursor-pointer"
+              className={controlClass}
             >
               <option value="">All severities</option>
               {Object.entries(SEVERITY_META).map(([value, meta]) => (
@@ -150,14 +150,14 @@ export function ReportFilterBar({ filters, onApply, onReset, heading = 'Filter r
           <div className="flex gap-2">
             <button
               type="submit"
-              className="flex-1 min-h-[44px] px-4 py-2 rounded-xl bg-action text-white text-sm font-semibold hover:bg-action-hover transition-colors shadow-sm cursor-pointer"
+              className="flex-1 min-h-[42px] px-4 py-2 rounded-full btn-primary-pill text-sm font-semibold transition-all"
             >
               Apply
             </button>
             <button
               type="button"
               onClick={handleReset}
-              className="min-h-[44px] px-3.5 py-2 rounded-xl border border-border-strong bg-white text-sm font-semibold text-ink hover:bg-surface transition-colors cursor-pointer"
+              className="min-h-[42px] px-4 py-2 rounded-full btn-secondary-pill text-sm font-medium transition-colors"
             >
               Reset
             </button>

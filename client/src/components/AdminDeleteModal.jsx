@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { deleteReport } from '../api/reportApi.js';
 import { ISSUE_TYPE_LABELS } from '../utils/issueTokens.js';
-import { AlertCircleIcon } from './Icons.jsx';
 
 export function AdminDeleteModal({ report, onClose, onDeleted }) {
   const dialogRef = useRef(null);
@@ -47,42 +46,38 @@ export function AdminDeleteModal({ report, onClose, onDeleted }) {
         e.preventDefault();
         if (!submitting) onClose();
       }}
-      className="w-[min(92vw,29rem)] rounded-panel border border-border-subtle bg-white p-6 text-ink shadow-glass"
+      className="w-[min(92vw,28rem)] rounded-bento border border-white/[0.12] bg-[#0F0F16] p-6 text-ink shadow-frame"
     >
       {report && (
         <div className="space-y-4">
-          <div className="flex items-start gap-3">
-            <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-status-openBg text-status-openText border border-status-openBorder shrink-0">
-              <AlertCircleIcon className="w-5 h-5" />
-            </span>
-            <div>
-              <h1 id="delete-modal-title" className="text-xl font-bold text-status-openText">
-                Delete this report?
-              </h1>
-              <p className="mt-1 text-sm text-ink-muted">
-                This permanently removes the <strong className="text-ink">{issueLabel}</strong>{' '}
-                report at <strong className="text-ink">{report.areaName || 'Unknown area'}</strong>.
-                Use delete only for spam or invalid submissions.
-              </p>
-            </div>
-          </div>
+          <h1
+            id="delete-modal-title"
+            className="text-xl font-bold tracking-[-0.02em] text-rose-200"
+          >
+            Delete this report?
+          </h1>
+          <p className="text-sm text-ink-secondary">
+            This permanently removes the <strong className="text-white">{issueLabel}</strong> report
+            at <strong className="text-white">{report.areaName || 'Unknown area'}</strong>. Use
+            delete only for spam or invalid submissions.
+          </p>
 
           {error && (
             <div
               role="alert"
-              className="p-3 rounded-xl bg-status-openBg border border-status-openBorder text-sm text-status-openText font-medium"
+              className="p-3 rounded-card bg-rose-500/15 border border-rose-400/40 text-sm text-rose-200 font-medium"
             >
               {error}
             </div>
           )}
 
-          <div className="pt-4 border-t border-border-subtle flex flex-wrap justify-end gap-3">
+          <div className="pt-2 flex flex-wrap justify-end gap-3">
             <button
               type="button"
               autoFocus
               onClick={onClose}
               disabled={submitting}
-              className="min-h-[44px] px-4 py-2 rounded-xl border border-border-strong bg-white text-sm font-semibold text-ink hover:bg-surface disabled:opacity-60 transition-colors cursor-pointer"
+              className="min-h-[44px] px-4 py-2 rounded-full btn-secondary-pill text-sm font-medium disabled:opacity-60 transition-colors"
             >
               Cancel
             </button>
@@ -90,7 +85,7 @@ export function AdminDeleteModal({ report, onClose, onDeleted }) {
               type="button"
               onClick={handleConfirmDelete}
               disabled={submitting}
-              className="min-h-[44px] px-5 py-2 rounded-xl bg-status-openAccent text-white text-sm font-semibold hover:bg-[#B91C1C] disabled:opacity-60 transition-colors shadow-sm cursor-pointer"
+              className="min-h-[44px] px-5 py-2 rounded-full bg-rose-600 hover:bg-rose-500 text-white border border-rose-400/40 text-sm font-semibold disabled:opacity-60 transition-colors"
             >
               {submitting ? 'Deleting…' : 'Delete Report'}
             </button>

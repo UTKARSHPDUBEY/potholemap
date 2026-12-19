@@ -4,17 +4,27 @@
 
 @layer base {
   html {
-    color-scheme: light;
-    scroll-padding-top: 5.5rem;
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 
   body {
-    background-color: #f8fafc;
-    background-image:
-      radial-gradient(ellipse 80% 50% at 50% -15%, rgba(37, 99, 235, 0.08), transparent),
-      radial-gradient(ellipse 60% 40% at 95% 0%, rgba(234, 88, 12, 0.05), transparent);
-    background-repeat: no-repeat;
-    color: #0f172a;
+    background-color: #07070b;
+    color: #f8fafc;
     margin: 0;
   }
 
@@ -32,12 +42,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid #2563eb;
-    outline-offset: 2px;
-  }
-
-  [data-surface='dark'] :focus-visible {
-    outline: 3px solid #60a5fa;
+    outline: 3px solid #a78bfa;
     outline-offset: 2px;
   }
 
@@ -46,22 +51,60 @@
   }
 
   dialog::backdrop {
-    background-color: rgba(15, 23, 42, 0.55);
-    backdrop-filter: blur(4px);
+    background-color: rgba(4, 4, 8, 0.78);
+    backdrop-filter: blur(6px);
     overflow: hidden;
     overscroll-behavior: contain;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+/* Deep obsidian ambient canvas with top violet glow & 48px hairline grid */
+.obsidian-canvas {
+  background-color: #07070b;
+  background-image:
+    radial-gradient(ellipse 80% 45% at 50% -5%, rgba(139, 92, 246, 0.14), transparent 70%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    48px 48px,
+    48px 48px;
+}
+
+.bento-card {
+  background-color: rgba(18, 18, 28, 0.72);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 16px 40px -18px rgba(0, 0, 0, 0.85);
+}
+
+.btn-primary-pill {
+  background-image: linear-gradient(135deg, #7c3aed 0%, #6366f1 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 0 26px -4px rgba(124, 58, 237, 0.6);
+}
+
+.btn-primary-pill:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 0 32px -2px rgba(124, 58, 237, 0.75);
+}
+
+.btn-secondary-pill {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.btn-secondary-pill:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.2);
 }
 
 .visually-hidden:where(:not(:focus-within, :active)) {
@@ -81,13 +124,39 @@
   border: 0;
 }
 
-.leaflet-popup-content-wrapper {
-  border-radius: 14px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 12px 30px -8px rgba(15, 23, 42, 0.18);
-  padding: 2px;
+/* Dark theme Leaflet overrides so popups & controls integrate with the obsidian frame */
+.leaflet-container {
+  background: #0a0a10;
+  font-family: inherit;
 }
 
-.leaflet-popup-content {
-  margin: 12px 14px;
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #12121c;
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75);
+}
+
+.leaflet-popup-close-button {
+  color: #cbd5e1 !important;
+}
+
+.leaflet-bar a {
+  background-color: #12121c !important;
+  color: #f8fafc !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+.leaflet-bar a:hover {
+  background-color: #1e1e2e !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(7, 7, 11, 0.82) !important;
+  color: #94a3b8 !important;
+}
+
+.leaflet-control-attribution a {
+  color: #c4b5fd !important;
 }

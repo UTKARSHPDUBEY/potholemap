@@ -5,7 +5,6 @@ export default {
     extend: {
       fontFamily: {
         sans: [
-          '"Plus Jakarta Sans"',
           'system-ui',
           '-apple-system',
           'BlinkMacSystemFont',
@@ -15,54 +14,32 @@ export default {
         ],
       },
       colors: {
-        canvas: '#F8FAFC',
-        navy: '#0F172A',
-        surface: {
-          DEFAULT: '#F1F5F9',
-          card: '#FFFFFF',
-          muted: '#E9EFF8',
-        },
-        action: {
-          DEFAULT: '#2563EB',
-          hover: '#1D4ED8',
-          soft: '#EFF6FF',
-        },
-        cta: {
-          DEFAULT: '#C2410C',
-          hover: '#9A3412',
-          soft: '#FFF7ED',
+        obsidian: '#07070B',
+        panel: {
+          DEFAULT: '#0F0F16',
+          glass: 'rgba(18, 18, 28, 0.72)',
+          input: '#0B0B12',
         },
         ink: {
-          DEFAULT: '#0F172A',
-          muted: '#475569',
-          subtle: '#64748B',
+          DEFAULT: '#F8FAFC',
+          secondary: '#94A3B8',
+          subtle: '#CBD5E1',
         },
-        border: {
-          subtle: '#E2E8F0',
-          strong: '#94A3B8',
-        },
-        status: {
-          openBg: '#FEF2F2',
-          openText: '#991B1B',
-          openBorder: '#FECACA',
-          openAccent: '#DC2626',
-          progressBg: '#FFFBEB',
-          progressText: '#92400E',
-          progressBorder: '#FDE68A',
-          progressAccent: '#D97706',
-          resolvedBg: '#ECFDF5',
-          resolvedText: '#065F46',
-          resolvedBorder: '#A7F3D0',
-          resolvedAccent: '#059669',
+        accent: {
+          violet: '#7C3AED',
+          indigo: '#6366F1',
+          soft: '#A78BFA',
+          bright: '#C4B5FD',
         },
       },
       borderRadius: {
-        card: '14px',
-        panel: '18px',
+        card: '12px',
+        bento: '16px',
       },
       boxShadow: {
-        card: '0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 8px 24px -6px rgba(15, 23, 42, 0.07)',
-        glass: '0 10px 30px -10px rgba(15, 23, 42, 0.16)',
+        bento: 'inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 16px 40px -18px rgba(0, 0, 0, 0.85)',
+        glow: '0 0 28px -4px rgba(124, 58, 237, 0.55)',
+        frame: 'inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 28px 80px -20px rgba(124, 58, 237, 0.25)',
       },
     },
   },

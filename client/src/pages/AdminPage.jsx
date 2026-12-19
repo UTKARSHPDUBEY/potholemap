@@ -3,10 +3,8 @@ import { Link } from 'react-router-dom';
 import { fetchReportsList, fetchReportStats } from '../api/reportApi.js';
 import { AdminDeleteModal } from '../components/AdminDeleteModal.jsx';
 import { AdminStatusModal } from '../components/AdminStatusModal.jsx';
-import { AlertCircleIcon, CheckCircleIcon, ClockIcon, LayersIcon } from '../components/Icons.jsx';
 import { SeverityBadge, StatusBadge } from '../components/IssueBadges.jsx';
 import { EMPTY_FILTERS, ReportFilterBar } from '../components/ReportFilterBar.jsx';
-import { ReportThumbnail } from '../components/ReportThumbnail.jsx';
 import { ISSUE_TYPE_LABELS } from '../utils/issueTokens.js';
 
 export function AdminPage() {
@@ -27,7 +25,7 @@ export function AdminPage() {
   const [statusMessage, setStatusMessage] = useState('');
 
   useEffect(() => {
-    document.title = 'Admin Console | PotholeMap';
+    document.title = 'Admin Dashboard | PotholeMap';
   }, []);
 
   const loadStats = useCallback(async (areaFilter) => {
@@ -99,55 +97,43 @@ export function AdminPage() {
     }
   };
 
-  const topAreaMax = stats?.topAreas?.[0]?.count || 1;
-
   return (
     <div className="space-y-8">
-      <header className="bg-white/90 backdrop-blur-sm border border-border-subtle rounded-panel p-5 sm:p-6 shadow-card flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <span className="inline-block px-2.5 py-0.5 rounded-full bg-navy text-white text-[11px] font-bold uppercase tracking-wider mb-2">
-            Admin Console
-          </span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-ink">Road Issue Operations</h1>
-          <p className="mt-1 text-sm text-ink-muted">
-            Monitor area metrics, transition repair statuses, attach completion photos, and remove
-            spam.
-          </p>
+      <header className="space-y-1.5">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-violet/15 border border-accent-soft/35 text-xs font-semibold text-accent-bright">
+          <span>Admin Accountability Console</span>
         </div>
-
-        <Link
-          to="/"
-          className="inline-flex items-center min-h-[44px] px-4 py-2 rounded-xl border border-border-strong bg-white text-sm font-semibold text-ink hover:bg-surface transition-colors"
-        >
-          View Public Map
-        </Link>
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-white">
+          Operations &amp; Repair Queue
+        </h1>
+        <p className="text-sm text-ink-secondary">
+          Monitor aggregated issue metrics, update repair lifecycles, attach verified completion
+          photos, and remove spam.
+        </p>
       </header>
 
       {statusMessage && (
         <div
           role="status"
           aria-live="polite"
-          className="px-4 py-3 rounded-xl bg-status-resolvedBg border border-status-resolvedBorder text-sm font-semibold text-status-resolvedText flex items-center gap-2"
+          className="px-4 py-3 rounded-card bg-emerald-500/15 border border-emerald-400/40 text-sm font-semibold text-emerald-200"
         >
-          <CheckCircleIcon className="w-4 h-4 shrink-0" />
-          <span>{statusMessage}</span>
+          {statusMessage}
         </div>
       )}
 
-      {/* KPI Stat Cards */}
+      {/* Bento Metric Cards */}
       <section aria-labelledby="stats-heading" className="space-y-4">
-        <h2 id="stats-heading" className="text-lg font-extrabold text-ink">
-          Summary Metrics{' '}
-          {filters.area && (
-            <span className="text-sm font-semibold text-action">(Area: {filters.area})</span>
-          )}
+        <h2 id="stats-heading" className="text-lg font-bold tracking-[-0.01em] text-white">
+          Report Summary{' '}
+          {filters.area ? <span className="text-accent-bright">(Area: {filters.area})</span> : ''}
         </h2>
 
         {statsLoading && (
           <div
             role="status"
             aria-live="polite"
-            className="bg-white border border-border-subtle rounded-panel p-6 text-sm text-ink-muted shadow-card"
+            className="bento-card rounded-bento p-6 text-sm text-ink-secondary"
           >
             Loading summary statistics…
           </div>
@@ -156,7 +142,7 @@ export function AdminPage() {
         {statsError && (
           <div
             role="alert"
-            className="bg-status-openBg border border-status-openBorder rounded-panel p-4 text-sm text-status-openText font-medium"
+            className="rounded-bento bg-rose-500/15 border border-rose-400/40 p-4 text-sm text-rose-200 font-medium"
           >
             {statsError}
           </div>
@@ -165,90 +151,58 @@ export function AdminPage() {
         {!statsLoading && !statsError && stats && (
           <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-white border border-border-subtle rounded-panel p-5 shadow-card flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-wide text-status-openText">
-                    Open Issues
-                  </p>
-                  <p className="mt-2 text-3xl font-extrabold text-ink tabular-nums">
-                    {stats.countsByStatus.open}
-                  </p>
-                </div>
-                <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-status-openBg text-status-openText border border-status-openBorder">
-                  <AlertCircleIcon className="w-5 h-5" />
-                </span>
+              <div className="bento-card rounded-bento p-5 border-rose-400/30">
+                <p className="text-xs font-semibold uppercase tracking-wider text-rose-200">
+                  Open Issues
+                </p>
+                <p className="mt-2 text-3xl font-bold text-white">{stats.countsByStatus.open}</p>
               </div>
 
-              <div className="bg-white border border-border-subtle rounded-panel p-5 shadow-card flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-wide text-status-progressText">
-                    In Progress
-                  </p>
-                  <p className="mt-2 text-3xl font-extrabold text-ink tabular-nums">
-                    {stats.countsByStatus.in_progress}
-                  </p>
-                </div>
-                <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-status-progressBg text-status-progressText border border-status-progressBorder">
-                  <ClockIcon className="w-5 h-5" />
-                </span>
+              <div className="bento-card rounded-bento p-5 border-amber-400/30">
+                <p className="text-xs font-semibold uppercase tracking-wider text-amber-200">
+                  In Progress
+                </p>
+                <p className="mt-2 text-3xl font-bold text-white">
+                  {stats.countsByStatus.in_progress}
+                </p>
               </div>
 
-              <div className="bg-white border border-border-subtle rounded-panel p-5 shadow-card flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-wide text-status-resolvedText">
-                    Resolved
-                  </p>
-                  <p className="mt-2 text-3xl font-extrabold text-ink tabular-nums">
-                    {stats.countsByStatus.resolved}
-                  </p>
-                </div>
-                <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-status-resolvedBg text-status-resolvedText border border-status-resolvedBorder">
-                  <CheckCircleIcon className="w-5 h-5" />
-                </span>
+              <div className="bento-card rounded-bento p-5 border-emerald-400/30">
+                <p className="text-xs font-semibold uppercase tracking-wider text-emerald-200">
+                  Resolved
+                </p>
+                <p className="mt-2 text-3xl font-bold text-white">
+                  {stats.countsByStatus.resolved}
+                </p>
               </div>
 
-              <div className="bg-white border border-border-subtle rounded-panel p-5 shadow-card flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-wide text-ink-muted">
-                    This Month / Total
-                  </p>
-                  <p className="mt-2 text-3xl font-extrabold text-ink tabular-nums">
-                    {stats.thisMonth}{' '}
-                    <span className="text-base font-semibold text-ink-muted">/ {stats.total}</span>
-                  </p>
-                </div>
-                <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-action-soft text-action border border-[#BFDBFE]">
-                  <LayersIcon className="w-5 h-5" />
-                </span>
+              <div className="bento-card rounded-bento p-5 border-accent-soft/35">
+                <p className="text-xs font-semibold uppercase tracking-wider text-accent-bright">
+                  This Month / Total
+                </p>
+                <p className="mt-2 text-3xl font-bold text-white">
+                  {stats.thisMonth}{' '}
+                  <span className="text-base font-medium text-ink-secondary">/ {stats.total}</span>
+                </p>
               </div>
             </div>
 
-            <div className="bg-white border border-border-subtle rounded-panel p-5 shadow-card">
-              <h3 className="text-sm font-bold text-ink">Top Reported Localities</h3>
+            <div className="bento-card rounded-bento p-5">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-subtle">
+                Top Reported Localities
+              </h3>
               {stats.topAreas.length === 0 ? (
-                <p className="mt-2 text-sm text-ink-muted">No localized areas recorded yet.</p>
+                <p className="mt-2 text-sm text-ink-secondary">No localized areas recorded yet.</p>
               ) : (
-                <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {stats.topAreas.map((item) => {
-                    const widthPct = Math.max(12, Math.round((item.count / topAreaMax) * 100));
-                    return (
-                      <li
-                        key={item.areaName}
-                        className="p-3 rounded-xl bg-surface/70 border border-border-subtle space-y-1.5"
-                      >
-                        <div className="flex items-center justify-between gap-2 text-xs font-bold text-ink">
-                          <span className="truncate">{item.areaName}</span>
-                          <span className="tabular-nums text-action">{item.count}</span>
-                        </div>
-                        <div className="h-1.5 w-full rounded-full bg-border-subtle overflow-hidden">
-                          <div
-                            className="h-full rounded-full bg-action"
-                            style={{ width: `${widthPct}%` }}
-                          />
-                        </div>
-                      </li>
-                    );
-                  })}
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {stats.topAreas.map((item) => (
+                    <li
+                      key={item.areaName}
+                      className="px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/[0.1] text-xs font-semibold text-ink-subtle"
+                    >
+                      {item.areaName}: <span className="text-white">{item.count}</span>
+                    </li>
+                  ))}
                 </ul>
               )}
             </div>
@@ -267,11 +221,9 @@ export function AdminPage() {
       {/* Manageable Report Queue */}
       <section aria-labelledby="queue-heading" className="space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="queue-heading" className="text-lg font-extrabold text-ink">
+          <h2 id="queue-heading" className="text-lg font-bold tracking-[-0.01em] text-white">
             Report Management Queue{' '}
-            <span className="text-sm font-semibold text-ink-muted tabular-nums">
-              ({pagination.total})
-            </span>
+            <span className="text-sm font-medium text-ink-secondary">({pagination.total})</span>
           </h2>
         </div>
 
@@ -279,7 +231,7 @@ export function AdminPage() {
           <div
             role="status"
             aria-live="polite"
-            className="bg-white border border-border-subtle rounded-panel p-6 text-sm text-ink-muted shadow-card"
+            className="bento-card rounded-bento p-6 text-sm text-ink-secondary"
           >
             Loading reports queue…
           </div>
@@ -288,14 +240,14 @@ export function AdminPage() {
         {listError && (
           <div
             role="alert"
-            className="bg-status-openBg border border-status-openBorder rounded-panel p-4 text-sm text-status-openText font-medium"
+            className="rounded-bento bg-rose-500/15 border border-rose-400/40 p-4 text-sm text-rose-200 font-medium"
           >
             {listError}
           </div>
         )}
 
         {!listLoading && !listError && reports.length === 0 && (
-          <div className="bg-white border border-border-subtle rounded-panel p-8 text-center text-sm text-ink-muted shadow-card">
+          <div className="bento-card rounded-bento p-6 text-sm text-ink-secondary">
             No reports match the selected filters.
           </div>
         )}
@@ -306,54 +258,54 @@ export function AdminPage() {
               tabIndex={0}
               role="region"
               aria-labelledby="admin-table-caption"
-              className="overflow-x-auto bg-white border border-border-subtle rounded-panel shadow-card"
+              className="overflow-x-auto bento-card rounded-bento"
             >
               <table className="w-full text-left border-collapse text-sm">
                 <caption
                   id="admin-table-caption"
-                  className="text-left px-5 py-3.5 font-bold text-ink border-b border-border-subtle bg-surface/70"
+                  className="text-left px-5 py-3.5 font-semibold text-white border-b border-white/[0.08] bg-white/[0.02]"
                 >
                   Submitted road issue reports
                 </caption>
-                <thead className="bg-surface text-xs uppercase tracking-wider text-ink-muted border-b border-border-subtle">
+                <thead className="bg-white/[0.03] text-xs uppercase tracking-wider text-ink-secondary border-b border-white/[0.08]">
                   <tr>
-                    <th scope="col" className="px-4 py-3 font-bold">
+                    <th scope="col" className="px-4 py-3 font-semibold">
                       Issue
                     </th>
-                    <th scope="col" className="px-4 py-3 font-bold">
+                    <th scope="col" className="px-4 py-3 font-semibold">
                       Status
                     </th>
-                    <th scope="col" className="px-4 py-3 font-bold">
+                    <th scope="col" className="px-4 py-3 font-semibold">
                       Severity
                     </th>
-                    <th scope="col" className="px-4 py-3 font-bold">
+                    <th scope="col" className="px-4 py-3 font-semibold">
                       Locality
                     </th>
-                    <th scope="col" className="px-4 py-3 font-bold">
+                    <th scope="col" className="px-4 py-3 font-semibold">
                       Photos
                     </th>
-                    <th scope="col" className="px-4 py-3 font-bold">
+                    <th scope="col" className="px-4 py-3 font-semibold">
                       Reporter
                     </th>
-                    <th scope="col" className="px-4 py-3 font-bold">
+                    <th scope="col" className="px-4 py-3 font-semibold">
                       Actions
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border-subtle">
+                <tbody className="divide-y divide-white/[0.06]">
                   {reports.map((report) => {
                     const issueLabel = ISSUE_TYPE_LABELS[report.issueType] || report.issueType;
                     const areaLabel = report.areaName || 'Unknown area';
 
                     return (
-                      <tr key={report._id} className="hover:bg-action-soft/30 transition-colors">
+                      <tr key={report._id} className="hover:bg-white/[0.03] transition-colors">
                         <th
                           scope="row"
-                          className="px-4 py-3.5 font-bold text-ink whitespace-nowrap"
+                          className="px-4 py-3.5 font-semibold text-white whitespace-nowrap"
                         >
                           <Link
                             to={`/reports/${report._id}`}
-                            className="text-action hover:text-action-hover underline underline-offset-2"
+                            className="text-accent-bright underline underline-offset-4 hover:text-white"
                           >
                             {issueLabel}
                           </Link>
@@ -364,35 +316,31 @@ export function AdminPage() {
                         <td className="px-4 py-3.5 whitespace-nowrap">
                           <SeverityBadge severity={report.severity} />
                         </td>
-                        <td className="px-4 py-3.5 text-ink-muted">
-                          <span className="font-medium text-ink">{areaLabel}</span>
+                        <td className="px-4 py-3.5 text-ink-secondary">
+                          {areaLabel}
                           {report.city ? `, ${report.city}` : ''}
                         </td>
                         <td className="px-4 py-3.5 whitespace-nowrap">
                           <div className="flex items-center gap-2">
-                            <div className="w-12 h-12 rounded-lg overflow-hidden border border-border-subtle shrink-0">
-                              <ReportThumbnail
-                                src={report.photoUrl}
-                                alt={`${issueLabel} at ${areaLabel}`}
-                                aspectClass="h-full w-full"
-                              />
-                            </div>
+                            <img
+                              src={report.photoUrl}
+                              alt={`${issueLabel} at ${areaLabel}`}
+                              className="w-12 h-12 object-cover rounded-lg border border-white/[0.12] bg-obsidian"
+                            />
                             {report.completionPhotoUrl && (
-                              <div className="w-12 h-12 rounded-lg overflow-hidden border border-status-resolvedBorder shrink-0">
-                                <ReportThumbnail
-                                  src={report.completionPhotoUrl}
-                                  alt={`Completion repair for ${issueLabel}`}
-                                  aspectClass="h-full w-full"
-                                />
-                              </div>
+                              <img
+                                src={report.completionPhotoUrl}
+                                alt={`Completion repair for ${issueLabel}`}
+                                className="w-12 h-12 object-cover rounded-lg border border-emerald-400/50 bg-obsidian"
+                              />
                             )}
                           </div>
                         </td>
-                        <td className="px-4 py-3.5 text-ink-muted whitespace-nowrap">
-                          <div className="font-medium text-ink">
+                        <td className="px-4 py-3.5 text-ink-secondary whitespace-nowrap">
+                          <span className="text-ink-subtle font-medium">
                             {report.submittedBy?.name || 'Citizen'}
-                          </div>
-                          <div className="text-xs tabular-nums">
+                          </span>
+                          <div className="text-xs">
                             {new Date(report.createdAt).toLocaleDateString()}
                           </div>
                         </td>
@@ -401,14 +349,14 @@ export function AdminPage() {
                             <button
                               type="button"
                               onClick={() => setEditingReport(report)}
-                              className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-action text-white text-xs font-semibold hover:bg-action-hover transition-colors shadow-sm cursor-pointer"
+                              className="min-h-[38px] px-3.5 py-1.5 rounded-full btn-primary-pill text-xs font-semibold transition-all"
                             >
                               Update Status
                             </button>
                             <button
                               type="button"
                               onClick={() => setDeletingReport(report)}
-                              className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-status-openBorder bg-white text-xs font-semibold text-status-openText hover:bg-status-openBg transition-colors cursor-pointer"
+                              className="min-h-[38px] px-3.5 py-1.5 rounded-full border border-rose-400/45 bg-rose-500/15 text-xs font-semibold text-rose-200 hover:bg-rose-500/25 transition-colors"
                             >
                               Delete
                             </button>
@@ -424,9 +372,9 @@ export function AdminPage() {
             {pagination.totalPages > 1 && (
               <nav
                 aria-label="Admin queue pagination"
-                className="flex flex-wrap items-center justify-between gap-3 pt-2 bg-white border border-border-subtle rounded-card px-4 py-3 shadow-sm"
+                className="flex flex-wrap items-center justify-between gap-3 pt-2"
               >
-                <span className="text-sm font-medium text-ink-muted tabular-nums">
+                <span className="text-sm text-ink-secondary">
                   Page {pagination.page} of {pagination.totalPages}
                 </span>
                 <div className="flex gap-2">
@@ -434,7 +382,7 @@ export function AdminPage() {
                     type="button"
                     disabled={page <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="min-h-[44px] px-4 py-2 rounded-xl border border-border-strong bg-white text-sm font-semibold text-ink hover:bg-surface disabled:opacity-50 cursor-pointer"
+                    className="min-h-[42px] px-4 py-2 rounded-full btn-secondary-pill text-sm font-medium disabled:opacity-45 transition-colors"
                   >
                     Previous
                   </button>
@@ -442,7 +390,7 @@ export function AdminPage() {
                     type="button"
                     disabled={page >= pagination.totalPages}
                     onClick={() => setPage((p) => p + 1)}
-                    className="min-h-[44px] px-4 py-2 rounded-xl border border-border-strong bg-white text-sm font-semibold text-ink hover:bg-surface disabled:opacity-50 cursor-pointer"
+                    className="min-h-[42px] px-4 py-2 rounded-full btn-secondary-pill text-sm font-medium disabled:opacity-45 transition-colors"
                   >
                     Next
                   </button>

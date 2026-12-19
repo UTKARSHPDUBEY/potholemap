@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { upvoteReport } from '../api/reportApi.js';
 import { useAuth } from '../context/AuthContext.jsx';
-import { ArrowUpIcon } from './Icons.jsx';
 
 export function UpvoteButton({ report, onUpdated }) {
   const { user } = useAuth();
@@ -31,14 +30,11 @@ export function UpvoteButton({ report, onUpdated }) {
 
   if (!user) {
     return (
-      <div className="inline-flex items-center gap-2 text-xs text-ink-muted">
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface border border-border-subtle font-semibold text-ink tabular-nums">
-          <ArrowUpIcon className="w-3.5 h-3.5 text-ink-muted" />
-          {count}
-        </span>
+      <div className="inline-flex items-center gap-2 text-xs text-ink-secondary">
+        <span className="font-semibold text-ink">Upvotes: {count}</span>
         <Link
           to="/login"
-          className="text-action font-semibold hover:text-action-hover underline underline-offset-2 whitespace-nowrap"
+          className="text-accent-bright font-medium underline underline-offset-2 hover:text-white"
         >
           Sign in to upvote
         </Link>
@@ -48,9 +44,8 @@ export function UpvoteButton({ report, onUpdated }) {
 
   if (user.role !== 'citizen') {
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface border border-border-subtle text-xs font-semibold text-ink-muted tabular-nums">
-        <ArrowUpIcon className="w-3.5 h-3.5" />
-        <span>{count} upvotes</span>
+      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-secondary">
+        Upvotes: {count}
       </span>
     );
   }
@@ -58,13 +53,10 @@ export function UpvoteButton({ report, onUpdated }) {
   if (isOwner) {
     return (
       <span
-        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface border border-border-subtle text-xs font-medium text-ink-muted whitespace-nowrap tabular-nums"
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-xs font-medium text-ink-secondary"
         title="You cannot upvote your own report"
       >
-        <ArrowUpIcon className="w-3.5 h-3.5" />
-        <span>
-          Your report · {count} upvote{count === 1 ? '' : 's'}
-        </span>
+        Your report · {count} upvote{count === 1 ? '' : 's'}
       </span>
     );
   }
@@ -76,20 +68,31 @@ export function UpvoteButton({ report, onUpdated }) {
         onClick={handleUpvote}
         disabled={submitting || hasUpvoted}
         aria-pressed={hasUpvoted}
-        className={`inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-full border text-xs font-semibold transition-colors whitespace-nowrap tabular-nums ${
-          hasUpvoted
-            ? 'bg-action text-white border-action shadow-sm'
-            : 'bg-white text-ink border-border-strong hover:bg-action-soft hover:border-action hover:text-action cursor-pointer'
-        } disabled:opacity-90`}
+        className={`inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
+          hasUpvoted ? 'btn-primary-pill' : 'btn-secondary-pill'
+        } disabled:opacity-80`}
       >
-        <ArrowUpIcon className="w-3.5 h-3.5 shrink-0" filled={hasUpvoted} />
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 16 16"
+          className="w-3.5 h-3.5"
+          fill={hasUpvoted ? 'currentColor' : 'none'}
+          stroke="currentColor"
+          strokeWidth="1.6"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M8 2.5 3.5 8H6.5v5.5h3V8h3L8 2.5Z"
+          />
+        </svg>
         <span>
-          {hasUpvoted ? 'Upvoted' : submitting ? 'Upvoting…' : 'Upvote'} · {count}
+          {hasUpvoted ? 'Upvoted' : submitting ? 'Upvoting…' : 'Upvote'} ({count})
         </span>
       </button>
 
       {error && (
-        <span role="alert" className="text-xs text-status-openText font-medium">
+        <span role="alert" className="text-xs text-rose-200 font-medium">
           {error}
         </span>
       )}

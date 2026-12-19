@@ -1,7 +1,6 @@
 import { useId, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import { CloseIcon, MapPinIcon, MenuIcon, PlusIcon } from './Icons.jsx';
 
 export function Navbar() {
   const { user, loading, logout } = useAuth();
@@ -23,52 +22,60 @@ export function Navbar() {
 
   const navLinkClass = ({ isActive }) =>
     [
-      'inline-flex items-center min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-semibold transition-colors whitespace-nowrap',
+      'inline-flex items-center min-h-[40px] px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors',
       isActive
-        ? 'bg-action-soft text-action border border-[#BFDBFE]'
-        : 'text-ink-muted hover:text-ink hover:bg-surface',
+        ? 'bg-white/[0.11] text-white border border-white/[0.14] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
+        : 'text-ink-secondary hover:text-white hover:bg-white/[0.06]',
     ].join(' ');
 
   return (
-    <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-border-subtle/80">
+    <header className="sticky top-0 z-40 bg-obsidian/75 backdrop-blur-xl border-b border-white/[0.08]">
       <a
         href="#main-content"
-        className="visually-hidden focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-navy focus:text-white focus:px-4 focus:py-2.5 focus:rounded-xl focus:font-semibold focus:shadow-glass"
+        className="visually-hidden focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:px-4 focus:py-2 focus:text-sm focus:font-semibold btn-primary-pill"
       >
         Skip to main content
       </a>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/"
-          className="inline-flex items-center gap-2.5 min-h-[44px] text-lg font-extrabold tracking-tight text-ink"
+          className="inline-flex items-center gap-2.5 min-h-[44px] text-base font-semibold tracking-tight text-white"
         >
-          <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-action text-white shadow-sm">
-            <MapPinIcon className="w-5 h-5" />
+          <span
+            aria-hidden="true"
+            className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-br from-accent-violet to-accent-indigo shadow-glow border border-white/20"
+          >
+            <svg viewBox="0 0 24 24" className="w-4 h-4 text-white" fill="none">
+              <path
+                d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10Z"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <circle cx="12" cy="11" r="2" fill="currentColor" />
+            </svg>
           </span>
-          <span className="flex items-baseline gap-1.5">
-            <span>PotholeMap</span>
-            <span className="hidden sm:inline-block text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-surface text-ink-muted border border-border-subtle">
-              Civic
-            </span>
+          <span className="tracking-[-0.02em]">
+            Pothole<span className="text-accent-soft font-bold">Map</span>
           </span>
         </Link>
 
         <button
           type="button"
-          className="md:hidden inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-xl border border-border-strong bg-white text-sm font-semibold text-ink hover:bg-surface"
+          className="md:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-4 py-2 rounded-full btn-secondary-pill text-sm font-medium"
           aria-expanded={menuOpen}
           aria-controls={menuId}
           onClick={() => setMenuOpen((prev) => !prev)}
         >
-          {menuOpen ? <CloseIcon className="w-4 h-4" /> : <MenuIcon className="w-4 h-4" />}
-          <span>{menuOpen ? 'Close' : 'Menu'}</span>
+          {menuOpen ? 'Close' : 'Menu'}
         </button>
 
         <nav
           id={menuId}
           aria-label="Primary"
-          className={`${menuOpen ? 'flex' : 'hidden'} md:flex w-full md:w-auto flex-col md:flex-row md:items-center gap-2 pt-3 md:pt-0 border-t md:border-t-0 border-border-subtle`}
+          className={`${menuOpen ? 'flex' : 'hidden'} md:flex w-full md:w-auto flex-col md:flex-row md:items-center gap-3 pt-3 md:pt-0 border-t md:border-t-0 border-white/[0.08]`}
         >
           <ul className="flex flex-col md:flex-row md:items-center gap-1.5">
             <li>
@@ -77,82 +84,63 @@ export function Navbar() {
               </NavLink>
             </li>
 
-            {!loading && !user && (
-              <>
-                <li>
-                  <NavLink to="/login" className={navLinkClass} onClick={() => setMenuOpen(false)}>
-                    Sign In
-                  </NavLink>
-                </li>
-                <li>
-                  <NavLink
-                    to="/register"
-                    className={navLinkClass}
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    Register
-                  </NavLink>
-                </li>
-              </>
+            {!loading && user?.role === 'citizen' && (
+              <li>
+                <NavLink to="/submit" className={navLinkClass} onClick={() => setMenuOpen(false)}>
+                  Report Issue
+                </NavLink>
+              </li>
             )}
 
             {!loading && user && (
-              <>
-                <li>
-                  <NavLink
-                    to="/account"
-                    className={navLinkClass}
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    Account
-                  </NavLink>
-                </li>
+              <li>
+                <NavLink to="/account" className={navLinkClass} onClick={() => setMenuOpen(false)}>
+                  Account
+                </NavLink>
+              </li>
+            )}
 
-                {user.role === 'admin' && (
-                  <li>
-                    <NavLink
-                      to="/admin"
-                      className={navLinkClass}
-                      onClick={() => setMenuOpen(false)}
-                    >
-                      Admin Console
-                    </NavLink>
-                  </li>
-                )}
-              </>
+            {!loading && user?.role === 'admin' && (
+              <li>
+                <NavLink to="/admin" className={navLinkClass} onClick={() => setMenuOpen(false)}>
+                  Admin Console
+                </NavLink>
+              </li>
             )}
           </ul>
 
-          {!loading && user?.role === 'citizen' && (
-            <Link
-              to="/submit"
-              onClick={() => setMenuOpen(false)}
-              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-cta text-white text-sm font-semibold shadow-sm hover:bg-cta-hover transition-colors whitespace-nowrap"
-            >
-              <PlusIcon className="w-4 h-4 shrink-0" />
-              <span>Report Issue</span>
-            </Link>
+          {!loading && !user && (
+            <div className="flex flex-wrap items-center gap-2 md:ml-2">
+              <NavLink
+                to="/login"
+                onClick={() => setMenuOpen(false)}
+                className="inline-flex items-center justify-center min-h-[40px] px-4 py-1.5 rounded-full text-sm font-medium btn-secondary-pill transition-colors"
+              >
+                Sign In
+              </NavLink>
+              <NavLink
+                to="/register"
+                onClick={() => setMenuOpen(false)}
+                className="inline-flex items-center justify-center min-h-[40px] px-4 py-1.5 rounded-full text-sm font-semibold btn-primary-pill transition-all"
+              >
+                Sign Up
+              </NavLink>
+            </div>
           )}
 
           {!loading && user && (
-            <div className="flex flex-wrap items-center gap-2.5 md:ml-1 md:pl-3 md:border-l md:border-border-subtle">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface border border-border-subtle text-sm">
-                <span className="font-semibold text-ink max-w-[140px] truncate">{user.name}</span>
-                <span
-                  className={`px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide ${
-                    user.role === 'admin'
-                      ? 'bg-navy text-white'
-                      : 'bg-action-soft text-[#1E40AF] border border-[#BFDBFE]'
-                  }`}
-                >
+            <div className="flex flex-wrap items-center gap-2.5 md:ml-2 md:pl-3 md:border-l md:border-white/[0.1]">
+              <span className="text-sm text-ink-subtle flex items-center gap-2">
+                <span className="truncate max-w-[140px]">{user.name}</span>
+                <span className="inline-block px-2 py-0.5 rounded-full bg-accent-violet/20 border border-accent-soft/35 text-[11px] font-semibold uppercase tracking-wider text-accent-bright">
                   {user.role}
                 </span>
-              </div>
+              </span>
               <button
                 type="button"
                 onClick={handleLogout}
                 disabled={signingOut}
-                className="inline-flex items-center justify-center min-h-[44px] px-3.5 py-2 rounded-xl border border-border-strong bg-white text-sm font-semibold text-ink hover:bg-surface disabled:opacity-60 transition-colors cursor-pointer"
+                className="inline-flex items-center min-h-[40px] px-4 py-1.5 rounded-full btn-secondary-pill text-sm font-medium disabled:opacity-60 transition-colors"
               >
                 {signingOut ? 'Signing out…' : 'Sign Out'}
               </button>

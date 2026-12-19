@@ -1,6 +1,5 @@
-import { Link, Navigate, useLocation } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import { ShieldCheckIcon } from './Icons.jsx';
 
 export function ProtectedRoute({ children, allowedRoles }) {
   const { user, loading } = useAuth();
@@ -11,13 +10,9 @@ export function ProtectedRoute({ children, allowedRoles }) {
       <div
         role="status"
         aria-live="polite"
-        className="max-w-lg mx-auto bg-white border border-border-subtle rounded-panel p-6 shadow-card flex items-center gap-3 text-ink-muted"
+        className="bento-card rounded-bento p-6 max-w-lg mx-auto text-sm text-ink-secondary"
       >
-        <span
-          aria-hidden="true"
-          className="w-5 h-5 rounded-full border-2 border-action border-t-transparent animate-spin"
-        />
-        <span className="text-sm font-medium">Verifying your session…</span>
+        Checking your session…
       </div>
     );
   }
@@ -30,25 +25,15 @@ export function ProtectedRoute({ children, allowedRoles }) {
     return (
       <section
         aria-labelledby="forbidden-heading"
-        className="bg-white border border-status-openBorder rounded-panel p-6 max-w-lg mx-auto shadow-card space-y-4"
+        className="bento-card rounded-bento p-6 max-w-lg mx-auto border-rose-400/40"
       >
-        <div className="flex items-center gap-2.5 text-status-openText">
-          <ShieldCheckIcon className="w-6 h-6 shrink-0" />
-          <h1 id="forbidden-heading" className="text-xl font-bold">
-            Access denied
-          </h1>
-        </div>
-        <p className="text-sm text-ink-muted">
-          Your account role (
-          <strong className="text-ink uppercase tracking-wide">{user.role}</strong>) does not have
+        <h1 id="forbidden-heading" className="text-xl font-bold text-rose-200">
+          Access denied
+        </h1>
+        <p className="mt-2 text-sm text-ink-secondary">
+          Your account role (<strong className="text-white">{user.role}</strong>) does not have
           permission to view this page.
         </p>
-        <Link
-          to="/"
-          className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-xl bg-action text-white text-sm font-semibold hover:bg-action-hover transition-colors"
-        >
-          Return to Live Map
-        </Link>
       </section>
     );
   }

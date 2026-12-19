@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { FormField } from '../components/FormField.jsx';
-import { AlertCircleIcon, MapPinIcon } from '../components/Icons.jsx';
 import { PasswordField } from '../components/PasswordField.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { loginFormSchema } from '../validators/authSchemas.js';
@@ -87,26 +86,20 @@ export function LoginPage() {
 
   return (
     <section aria-labelledby="login-heading" className="max-w-md mx-auto py-4 sm:py-8">
-      <div className="bg-white/95 backdrop-blur-sm border border-border-subtle rounded-panel p-6 sm:p-8 shadow-card">
-        <div className="flex items-center gap-3 mb-4">
-          <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-action-soft text-action border border-[#BFDBFE]">
-            <MapPinIcon className="w-5 h-5" />
-          </span>
-          <div>
-            <h1 id="login-heading" className="text-2xl font-extrabold text-ink">
-              Welcome back
-            </h1>
-            <p className="text-xs text-ink-muted">Sign in to your citizen or admin account</p>
-          </div>
-        </div>
+      <div className="bento-card rounded-bento p-6 sm:p-8">
+        <h1 id="login-heading" className="text-2xl font-bold tracking-[-0.02em] text-white">
+          Sign in to PotholeMap
+        </h1>
+        <p className="mt-1.5 text-sm text-ink-secondary">
+          Use your registered citizen or seeded admin account.
+        </p>
 
         {serverError && (
           <div
             role="alert"
-            className="mt-4 p-3.5 rounded-xl bg-status-openBg border border-status-openBorder text-sm font-semibold text-status-openText flex items-center gap-2"
+            className="mt-4 p-3.5 rounded-card bg-rose-500/15 border border-rose-400/40 text-sm font-medium text-rose-200"
           >
-            <AlertCircleIcon className="w-4 h-4 shrink-0" />
-            <span>{serverError}</span>
+            {serverError}
           </div>
         )}
 
@@ -144,17 +137,17 @@ export function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-action text-white font-semibold hover:bg-action-hover disabled:opacity-60 transition-colors shadow-sm cursor-pointer"
+            className="w-full min-h-[48px] px-5 py-2.5 rounded-full btn-primary-pill text-sm font-semibold disabled:opacity-60 transition-all"
           >
             {submitting ? 'Signing in…' : 'Sign In'}
           </button>
         </form>
 
-        <p className="mt-6 pt-4 border-t border-border-subtle text-sm text-ink-muted text-center">
+        <p className="mt-6 text-sm text-ink-secondary">
           New to PotholeMap?{' '}
           <Link
             to="/register"
-            className="font-semibold text-action hover:text-action-hover underline underline-offset-2"
+            className="font-semibold text-accent-bright underline underline-offset-4 hover:text-white"
           >
             Create a citizen account
           </Link>

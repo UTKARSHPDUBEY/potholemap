@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { AlertCircleIcon, EyeIcon } from './Icons.jsx';
 
 export function PasswordField({
   id,
@@ -23,10 +22,10 @@ export function PasswordField({
 
   return (
     <div className="mb-5">
-      <label htmlFor={id} className="block text-sm font-semibold text-ink mb-1.5">
+      <label htmlFor={id} className="block text-sm font-medium text-ink-subtle mb-1.5">
         {label}
         {required && (
-          <span aria-hidden="true" className="text-status-openText ml-0.5">
+          <span aria-hidden="true" className="text-rose-300 ml-1">
             *
           </span>
         )}
@@ -46,10 +45,10 @@ export function PasswordField({
           required={required}
           aria-invalid={error ? 'true' : 'false'}
           aria-describedby={describedBy}
-          className={`flex-1 min-w-0 min-h-[48px] px-3.5 py-2.5 rounded-xl bg-white text-ink border transition-colors ${
+          className={`flex-1 min-w-0 min-h-[48px] px-3.5 py-2.5 rounded-xl bg-panel-input text-ink placeholder:text-ink-secondary/70 border transition-colors ${
             error
-              ? 'border-status-openAccent bg-status-openBg/40'
-              : 'border-border-strong hover:border-ink-muted'
+              ? 'border-rose-400/70 bg-rose-950/20'
+              : 'border-white/[0.14] hover:border-white/[0.24] focus:border-accent-soft'
           }`}
         />
 
@@ -58,15 +57,14 @@ export function PasswordField({
           onClick={() => setVisible((prev) => !prev)}
           aria-pressed={visible}
           aria-label={visible ? 'Hide password' : 'Show password'}
-          className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3.5 py-2 rounded-xl border border-border-strong bg-white text-sm font-semibold text-ink hover:bg-surface shrink-0 transition-colors cursor-pointer"
+          className="min-h-[48px] px-4 py-2 rounded-xl btn-secondary-pill text-sm font-medium shrink-0 transition-colors"
         >
-          <EyeIcon className="w-4 h-4 shrink-0" off={visible} />
-          <span>{visible ? 'Hide' : 'Show'}</span>
+          {visible ? 'Hide' : 'Show'}
         </button>
       </div>
 
       {hint && (
-        <p id={hintId} className="mt-1.5 text-xs text-ink-muted">
+        <p id={hintId} className="mt-1.5 text-xs text-ink-secondary">
           {hint}
         </p>
       )}
@@ -74,9 +72,9 @@ export function PasswordField({
       {error && (
         <p
           id={errorId}
-          className="mt-1.5 text-sm font-medium text-status-openText flex items-center gap-1.5"
+          className="mt-1.5 text-sm font-medium text-rose-200 flex items-center gap-1.5"
         >
-          <AlertCircleIcon className="w-4 h-4 shrink-0" />
+          <span aria-hidden="true">!</span>
           <span>{error}</span>
         </p>
       )}
