@@ -249,13 +249,19 @@ export function HomePage() {
                           <SeverityBadge severity={report.severity} />
                         </div>
 
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                          <p className="text-ink-muted truncate">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-sm min-w-0">
+                          <p className="text-ink-muted truncate min-w-0">
                             <span className="font-semibold text-ink">{areaLabel}</span>
                             {report.city ? `, ${report.city}` : ''}
                           </p>
                           <LocationSourceBadge source={report.locationSource} />
                         </div>
+
+                        {report.description && (
+                          <p className="text-xs text-ink-muted line-clamp-2">
+                            {report.description}
+                          </p>
+                        )}
 
                         <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border-subtle">
                           <Link

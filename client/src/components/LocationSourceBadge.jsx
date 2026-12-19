@@ -2,7 +2,7 @@ export function LocationSourceBadge({ source }) {
   const isDevice = source === 'device';
 
   return (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface border border-border-subtle text-xs font-medium text-ink">
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface border border-border-subtle text-xs font-medium text-ink whitespace-nowrap shrink-0">
       {isDevice ? (
         <svg
           aria-hidden="true"

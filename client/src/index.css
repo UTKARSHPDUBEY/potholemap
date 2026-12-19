@@ -5,6 +5,7 @@
 @layer base {
   html {
     color-scheme: light;
+    scroll-padding-top: 5rem;
   }
 
   body {

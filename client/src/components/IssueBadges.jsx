@@ -5,7 +5,7 @@ export function StatusBadge({ status }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-semibold ${info.bgClass} ${info.textClass} ${info.borderClass}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 ${info.bgClass} ${info.textClass} ${info.borderClass}`}
     >
       {status === 'in_progress' && (
         <svg aria-hidden="true" viewBox="0 0 16 16" className="w-3.5 h-3.5" fill="none">
@@ -50,7 +50,7 @@ export function SeverityBadge({ severity }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-semibold ${info.bgClass} ${info.textClass} ${info.borderClass}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-semibold whitespace-nowrap shrink-0 ${info.bgClass} ${info.textClass} ${info.borderClass}`}
     >
       <svg aria-hidden="true" viewBox="0 0 16 16" className="w-3.5 h-3.5" fill="currentColor">
         <rect x="1.5" y="10" width="2.5" height="4" rx="0.5" opacity="1" />
