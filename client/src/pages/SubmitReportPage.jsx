@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { createReport, fetchNearbyReports } from '../api/reportApi.js';
 import { requestUploadSignature, uploadDirectToCloudinary } from '../api/uploadApi.js';
 import { DuplicateWarningModal } from '../components/DuplicateWarningModal.jsx';
+import { AlertCircleIcon, GpsIcon, UploadCloudIcon } from '../components/Icons.jsx';
 import { LocationPickerMap } from '../components/LocationPickerMap.jsx';
 import { LocationSourceBadge } from '../components/LocationSourceBadge.jsx';
 import { ISSUE_TYPE_OPTIONS, SEVERITY_META } from '../utils/issueTokens.js';
@@ -14,25 +15,8 @@ import {
 
 const SEVERITY_OPTIONS = Object.entries(SEVERITY_META).map(([value, meta]) => ({
   value,
-  label: meta.label,
+  ...meta,
 }));
-
-function StepHeading({ number, title, subtitle }) {
-  return (
-    <div className="flex items-start gap-3">
-      <span
-        aria-hidden="true"
-        className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-navy text-white text-xs font-bold shrink-0 mt-0.5 tabular-nums"
-      >
-        {number}
-      </span>
-      <div>
-        <h2 className="text-base font-bold text-ink">{title}</h2>
-        {subtitle && <p className="text-xs text-ink-muted">{subtitle}</p>}
-      </div>
-    </div>
-  );
-}
 
 export function SubmitReportPage() {
   const navigate = useNavigate();
@@ -48,7 +32,6 @@ export function SubmitReportPage() {
   const [photoFile, setPhotoFile] = useState(null);
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState('');
   const [photoError, setPhotoError] = useState('');
-  const [dragActive, setDragActive] = useState(false);
 
   const [formError, setFormError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
@@ -78,13 +61,13 @@ export function SubmitReportPage() {
     if (!navigator.geolocation) {
       setGeoStatus('unavailable');
       setGeoMessage(
-        'Device geolocation is not supported in this browser. Click the map below to drop a manual pin.'
+        'Device geolocation is not supported in this browser. Click the map to place a manual pin.'
       );
       return;
     }
 
     setGeoStatus('requesting');
-    setGeoMessage('Requesting device location…');
+    setGeoMessage('Requesting device GPS location…');
 
     navigator.geolocation.getCurrentPosition(
       (position) => {
@@ -94,13 +77,13 @@ export function SubmitReportPage() {
         });
         setLocationSource('device');
         setGeoStatus('granted');
-        setGeoMessage('Using your current device GPS location. You can also adjust it on the map.');
+        setGeoMessage('Locked onto your device GPS location. Drag or click the map to refine.');
         setFieldErrors((prev) => ({ ...prev, location: '' }));
       },
       () => {
         setGeoStatus('denied');
         setGeoMessage(
-          'Location permission was not granted. Click anywhere on the map below to drop and confirm a manual pin.'
+          'Location permission was not granted. Click anywhere on the map to place a manual pin.'
         );
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
@@ -118,35 +101,15 @@ export function SubmitReportPage() {
     });
     setLocationSource('manual');
     setGeoStatus('manual');
-    setGeoMessage('Manual pin placed on the map.');
+    setGeoMessage('Manual pin selected on the map.');
     setFieldErrors((prev) => ({ ...prev, location: '' }));
   }, []);
 
-  const applySelectedFile = (file) => {
+  const handleFileChange = (event) => {
+    const file = event.target.files?.[0] || null;
     setPhotoFile(file);
     const err = validatePhotoFile(file);
     setPhotoError(err);
-  };
-
-  const handleFileChange = (event) => {
-    applySelectedFile(event.target.files?.[0] || null);
-  };
-
-  const handleDrop = (event) => {
-    event.preventDefault();
-    setDragActive(false);
-    const droppedFile = event.dataTransfer?.files?.[0] || null;
-    if (droppedFile) {
-      applySelectedFile(droppedFile);
-    }
-  };
-
-  const handleClearPhoto = () => {
-    setPhotoFile(null);
-    setPhotoError('');
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
   };
 
   const executeUploadAndCreate = async (validatedData) => {
@@ -251,330 +214,260 @@ export function SubmitReportPage() {
   };
 
   return (
-    <section aria-labelledby="submit-heading" className="max-w-3xl mx-auto space-y-6">
-      <div className="bg-white border border-border-subtle border-t-4 border-t-navy rounded-card shadow-sm overflow-hidden">
-        <div className="px-6 py-5 border-b border-border-subtle bg-surface/60">
-          <h1 id="submit-heading" className="text-2xl font-bold text-ink">
+    <section aria-labelledby="submit-heading" className="max-w-5xl mx-auto space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <Link
+            to="/"
+            className="inline-flex items-center text-sm font-semibold text-action hover:text-action-hover underline underline-offset-2"
+          >
+            &larr; Back to Live Map
+          </Link>
+          <h1 id="submit-heading" className="mt-2 text-2xl sm:text-3xl font-extrabold text-ink">
             Report a Road Issue
           </h1>
           <p className="mt-1 text-sm text-ink-muted">
-            Pin the exact location, attach 1 clear photo (max 5 MB), and classify the hazard.
+            Confirm the location pin, select severity, and attach one clear photo (max 5 MB).
           </p>
         </div>
+      </div>
 
-        <div className="p-6">
-          {formError && (
-            <div
-              role="alert"
-              className="mb-6 p-3.5 rounded-md bg-status-openBg border border-status-openBorder text-sm font-medium text-status-openText flex items-center gap-2"
-            >
-              <span aria-hidden="true" className="font-bold">
-                !
-              </span>
-              <span>{formError}</span>
-            </div>
-          )}
+      {formError && (
+        <div
+          role="alert"
+          className="p-4 rounded-xl bg-status-openBg border border-status-openBorder text-sm font-semibold text-status-openText flex items-center gap-2.5"
+        >
+          <AlertCircleIcon className="w-5 h-5 shrink-0" />
+          <span>{formError}</span>
+        </div>
+      )}
 
-          <form onSubmit={handleSubmit} noValidate className="divide-y divide-border-subtle">
-            {/* Step 1: Location Capture */}
-            <div className="pb-6 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <StepHeading
-                  number={1}
-                  title="Issue Location"
-                  subtitle="Use GPS or click/drag the pin on the map."
-                />
-                <button
-                  type="button"
-                  onClick={requestDeviceLocation}
-                  disabled={geoStatus === 'requesting'}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-md border border-border-strong bg-white text-sm font-semibold text-ink hover:bg-surface disabled:opacity-60 transition-colors"
-                >
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 16 16"
-                    className="w-4 h-4 text-action"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                  >
-                    <circle cx="8" cy="8" r="3" />
-                    <path strokeLinecap="round" d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2" />
-                  </svg>
-                  <span>{geoStatus === 'requesting' ? 'Detecting GPS…' : 'Use Device GPS'}</span>
-                </button>
-              </div>
-
-              <div
-                role="status"
-                aria-live="polite"
-                className="p-3.5 rounded-md bg-surface border border-border-subtle text-sm flex flex-wrap items-center justify-between gap-2"
+      <form onSubmit={handleSubmit} noValidate className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Left column: Location Picker */}
+        <div className="lg:col-span-5 space-y-4">
+          <div className="bg-white border border-border-subtle rounded-panel p-5 shadow-card space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-base font-bold text-ink">1. Issue Location</h2>
+              <button
+                type="button"
+                onClick={requestDeviceLocation}
+                disabled={geoStatus === 'requesting'}
+                className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-1.5 rounded-xl border border-border-strong bg-white text-xs font-semibold text-ink hover:bg-surface disabled:opacity-60 transition-colors cursor-pointer"
               >
-                <p className="text-ink-muted">{geoMessage || 'Select a location on the map.'}</p>
-                {locationSource && Number.isFinite(coords.lat) && Number.isFinite(coords.lng) ? (
-                  <div className="flex items-center gap-2">
-                    <LocationSourceBadge source={locationSource} />
-                    <span className="text-xs font-mono text-ink-muted tabular-nums">
-                      {coords.lat}, {coords.lng}
-                    </span>
-                  </div>
-                ) : (
-                  <span className="text-xs font-medium text-ink-muted">No pin placed yet</span>
-                )}
-              </div>
+                <GpsIcon className="w-4 h-4 text-action" />
+                <span>{geoStatus === 'requesting' ? 'Detecting GPS…' : 'Use Device GPS'}</span>
+              </button>
+            </div>
 
-              <LocationPickerMap
-                lat={coords.lat}
-                lng={coords.lng}
-                onSelect={handleManualPinSelect}
-              />
-
-              {fieldErrors.location && (
-                <p role="alert" className="text-sm font-medium text-status-openText">
-                  ! {fieldErrors.location}
+            <div
+              role="status"
+              aria-live="polite"
+              className="p-3.5 rounded-xl bg-surface border border-border-subtle text-sm space-y-2"
+            >
+              <p className="text-xs text-ink-muted">{geoMessage || 'Select a pin on the map.'}</p>
+              {locationSource && Number.isFinite(coords.lat) && Number.isFinite(coords.lng) ? (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <LocationSourceBadge source={locationSource} />
+                  <span className="text-xs font-semibold text-ink tabular-nums">
+                    {coords.lat}, {coords.lng}
+                  </span>
+                </div>
+              ) : (
+                <p className="text-xs font-semibold text-ink">
+                  No pin placed yet — click the map below.
                 </p>
               )}
             </div>
 
-            {/* Step 2: Issue Type */}
-            <div className="py-6">
-              <fieldset className="space-y-3">
-                <legend className="w-full">
-                  <StepHeading
-                    number={2}
-                    title="Issue Type *"
-                    subtitle="Choose the category that best describes the road hazard."
-                  />
-                </legend>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1">
-                  {ISSUE_TYPE_OPTIONS.map((option) => (
-                    <label
-                      key={option.value}
-                      className={`flex items-center gap-2.5 min-h-[48px] px-3.5 py-2 rounded-md border cursor-pointer transition-colors ${
-                        issueType === option.value
-                          ? 'border-action bg-action/5 font-semibold text-ink ring-1 ring-action'
-                          : 'border-border-strong bg-white text-ink hover:bg-surface/60'
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="issueType"
-                        value={option.value}
-                        checked={issueType === option.value}
-                        onChange={(e) => setIssueType(e.target.value)}
-                        className="w-4 h-4 accent-action"
-                      />
-                      <span className="text-sm">{option.label}</span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-            </div>
+            <LocationPickerMap lat={coords.lat} lng={coords.lng} onSelect={handleManualPinSelect} />
 
-            {/* Step 3: Severity */}
-            <div className="py-6">
-              <fieldset className="space-y-3">
-                <legend className="w-full">
-                  <StepHeading
-                    number={3}
-                    title="Severity *"
-                    subtitle="Assess the immediate risk to commuters and pedestrians."
-                  />
-                </legend>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
-                  {SEVERITY_OPTIONS.map((option) => (
-                    <label
-                      key={option.value}
-                      className={`flex items-center gap-2 min-h-[48px] px-3.5 py-2 rounded-md border cursor-pointer transition-colors ${
-                        severity === option.value
-                          ? 'border-action bg-action/5 font-semibold text-ink ring-1 ring-action'
-                          : 'border-border-strong bg-white text-ink hover:bg-surface/60'
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="severity"
-                        value={option.value}
-                        checked={severity === option.value}
-                        onChange={(e) => setSeverity(e.target.value)}
-                        className="w-4 h-4 accent-action"
-                      />
-                      <span className="text-sm">{option.label}</span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-            </div>
+            {fieldErrors.location && (
+              <p
+                role="alert"
+                className="text-sm font-medium text-status-openText flex items-center gap-1.5"
+              >
+                <AlertCircleIcon className="w-4 h-4 shrink-0" />
+                <span>{fieldErrors.location}</span>
+              </p>
+            )}
+          </div>
+        </div>
 
-            {/* Step 4: Photo Dropzone */}
-            <div className="py-6 space-y-3">
-              <StepHeading
-                number={4}
-                title="Issue Photo *"
-                subtitle="Required: 1 image in JPG, PNG, or WebP format (max 5 MB)."
-              />
+        {/* Right column: Issue Details & Photo */}
+        <div className="lg:col-span-7">
+          <div className="bg-white border border-border-subtle rounded-panel p-5 sm:p-6 shadow-card space-y-6">
+            {/* Issue Type */}
+            <fieldset className="space-y-2.5">
+              <legend className="text-base font-bold text-ink">
+                2. Issue Type <span aria-hidden="true">*</span>
+              </legend>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {ISSUE_TYPE_OPTIONS.map((option) => (
+                  <label
+                    key={option.value}
+                    className={`flex items-start gap-3 min-h-[54px] p-3.5 rounded-xl border cursor-pointer transition-colors ${
+                      issueType === option.value
+                        ? 'border-action bg-action-soft text-ink shadow-sm'
+                        : 'border-border-subtle bg-white text-ink hover:bg-surface/60'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="issueType"
+                      value={option.value}
+                      checked={issueType === option.value}
+                      onChange={(e) => setIssueType(e.target.value)}
+                      className="mt-1 w-4 h-4 accent-action"
+                    />
+                    <span className="flex flex-col">
+                      <span className="text-sm font-bold">{option.label}</span>
+                      <span className="text-xs text-ink-muted">{option.hint}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
 
+            {/* Severity */}
+            <fieldset className="space-y-2.5">
+              <legend className="text-base font-bold text-ink">
+                3. Severity Level <span aria-hidden="true">*</span>
+              </legend>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {SEVERITY_OPTIONS.map((option) => (
+                  <label
+                    key={option.value}
+                    className={`flex items-center justify-center gap-2 min-h-[48px] px-3 py-2 rounded-xl border cursor-pointer text-sm transition-colors ${
+                      severity === option.value
+                        ? `${option.bgClass} ${option.borderClass} ${option.textClass} font-bold shadow-sm`
+                        : 'border-border-subtle bg-white text-ink hover:bg-surface/60 font-medium'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="severity"
+                      value={option.value}
+                      checked={severity === option.value}
+                      onChange={(e) => setSeverity(e.target.value)}
+                      className="w-4 h-4 accent-action"
+                    />
+                    <span>{option.label}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            {/* Photo Dropzone */}
+            <div className="space-y-2">
+              <label htmlFor="report-photo" className="block text-base font-bold text-ink">
+                4. Evidence Photo <span aria-hidden="true">*</span>
+              </label>
               <div
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setDragActive(true);
-                }}
-                onDragLeave={() => setDragActive(false)}
-                onDrop={handleDrop}
-                className={`rounded-card border-2 border-dashed p-5 transition-colors ${
+                className={`rounded-xl border-2 border-dashed p-4 transition-colors ${
                   photoError
-                    ? 'border-status-openBorder bg-status-openBg/25'
-                    : dragActive
-                      ? 'border-action bg-action/5'
-                      : 'border-border-strong bg-surface/60 hover:bg-surface'
+                    ? 'border-status-openAccent bg-status-openBg/30'
+                    : 'border-border-strong bg-surface/50 hover:border-action'
                 }`}
               >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="flex items-start gap-3">
-                    <span
-                      aria-hidden="true"
-                      className="inline-flex items-center justify-center w-10 h-10 rounded-md bg-white border border-border-subtle text-action shrink-0"
-                    >
-                      <svg
-                        viewBox="0 0 24 24"
-                        className="w-5 h-5"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.8"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M12 16V4m0 0-4 4m4-4 4 4M4 17v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"
-                        />
-                      </svg>
-                    </span>
-                    <div className="space-y-1">
-                      <label
-                        htmlFor="report-photo"
-                        className="block text-sm font-semibold text-ink cursor-pointer"
-                      >
-                        Drop an image here or choose a file
-                      </label>
-                      <p id="photo-hint" className="text-xs text-ink-muted">
-                        Direct upload to Cloudinary · JPG, PNG, or WebP up to 5 MB
-                      </p>
-                    </div>
-                  </div>
-
-                  <input
-                    ref={fileInputRef}
-                    id="report-photo"
-                    name="photo"
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    required
-                    onChange={handleFileChange}
-                    aria-invalid={photoError ? 'true' : 'false'}
-                    aria-describedby="photo-hint photo-error"
-                    className="block text-xs text-ink file:mr-3 file:min-h-[44px] file:px-4 file:py-2 file:rounded-md file:border file:border-border-strong file:bg-white file:text-xs file:font-semibold file:text-ink hover:file:bg-surface cursor-pointer"
-                  />
-                </div>
-
-                {photoFile && (
-                  <div className="mt-4 pt-4 border-t border-border-subtle flex flex-wrap items-center justify-between gap-3">
-                    <div className="text-xs text-ink">
-                      <span className="font-semibold">{photoFile.name}</span>{' '}
-                      <span className="text-ink-muted tabular-nums">
-                        ({(photoFile.size / (1024 * 1024)).toFixed(2)} MB)
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={handleClearPhoto}
-                      className="min-h-[36px] px-3 py-1 rounded-md border border-border-strong bg-white text-xs font-semibold text-ink hover:bg-surface"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                )}
-
-                {photoPreviewUrl && !photoError && (
-                  <div className="mt-3">
-                    <img
-                      src={photoPreviewUrl}
-                      alt="Preview of selected road issue photo"
-                      className="max-h-60 rounded-card border border-border-subtle bg-white object-contain"
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                  <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white border border-border-subtle text-action shrink-0">
+                    <UploadCloudIcon className="w-5 h-5" />
+                  </span>
+                  <div className="flex-1 min-w-0">
+                    <input
+                      ref={fileInputRef}
+                      id="report-photo"
+                      name="photo"
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      required
+                      onChange={handleFileChange}
+                      aria-invalid={photoError ? 'true' : 'false'}
+                      aria-describedby="photo-hint photo-error"
+                      className="block w-full text-sm text-ink file:mr-3 file:min-h-[42px] file:px-4 file:py-2 file:rounded-xl file:border file:border-border-strong file:bg-white file:text-xs file:font-semibold file:text-ink hover:file:bg-action-soft cursor-pointer"
                     />
                   </div>
-                )}
+                </div>
+                <p id="photo-hint" className="mt-2 text-xs text-ink-muted">
+                  Required: 1 photo in JPG, PNG, or WebP format, maximum 5 MB. Uploaded directly to
+                  Cloudinary.
+                </p>
               </div>
 
               {photoError && (
                 <p
                   id="photo-error"
                   role="alert"
-                  className="text-sm font-medium text-status-openText"
+                  className="text-sm font-medium text-status-openText flex items-center gap-1.5"
                 >
-                  ! {photoError}
+                  <AlertCircleIcon className="w-4 h-4 shrink-0" />
+                  <span>{photoError}</span>
+                </p>
+              )}
+
+              {photoPreviewUrl && !photoError && (
+                <div className="mt-3 rounded-xl border border-border-subtle bg-surface p-2">
+                  <img
+                    src={photoPreviewUrl}
+                    alt="Preview of selected road issue photo"
+                    className="max-h-60 w-full rounded-lg object-contain"
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* Description */}
+            <div className="space-y-1.5">
+              <label htmlFor="report-description" className="block text-base font-bold text-ink">
+                5. Description (Optional)
+              </label>
+              <textarea
+                id="report-description"
+                name="description"
+                rows={3}
+                maxLength={DESCRIPTION_MAX_LENGTH}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                aria-describedby="description-hint"
+                placeholder="Nearest landmark, lane affected, or safety hazard details…"
+                className="w-full p-3.5 rounded-xl bg-white text-ink border border-border-strong hover:border-ink-muted transition-colors"
+              />
+              <p id="description-hint" className="text-xs text-ink-muted tabular-nums">
+                {description.length}/{DESCRIPTION_MAX_LENGTH} characters
+              </p>
+              {fieldErrors.description && (
+                <p className="text-sm font-medium text-status-openText">
+                  ! {fieldErrors.description}
                 </p>
               )}
             </div>
 
-            {/* Step 5: Description */}
-            <div className="pt-6 space-y-3">
-              <StepHeading
-                number={5}
-                title="Description (Optional)"
-                subtitle="Add helpful landmarks or lane impact notes for repair crews."
-              />
-
-              <div className="space-y-1.5">
-                <label htmlFor="report-description" className="visually-hidden">
-                  Description
-                </label>
-                <textarea
-                  id="report-description"
-                  name="description"
-                  rows={3}
-                  maxLength={DESCRIPTION_MAX_LENGTH}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  aria-describedby="description-hint"
-                  placeholder="e.g. Left turn lane near bus stop, waterlogged during rain…"
-                  className="w-full p-3 rounded-md bg-white text-ink border border-border-strong placeholder:text-ink-muted/70"
-                />
-                <div className="flex justify-between text-xs text-ink-muted tabular-nums">
-                  <span>Optional details</span>
-                  <span id="description-hint">
-                    {description.length}/{DESCRIPTION_MAX_LENGTH} characters
-                  </span>
-                </div>
-                {fieldErrors.description && (
-                  <p className="text-sm font-medium text-status-openText">
-                    ! {fieldErrors.description}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            {/* Submit Bar */}
-            <div className="pt-6 mt-6 space-y-3">
+            <div className="pt-2 space-y-3">
               {submitStep && (
-                <p
+                <div
                   role="status"
                   aria-live="polite"
-                  className="p-3 rounded-md bg-action/10 border border-action/30 text-sm font-semibold text-action"
+                  className="px-4 py-2.5 rounded-xl bg-action-soft border border-[#BFDBFE] text-xs font-semibold text-action flex items-center gap-2"
                 >
-                  {submitStep}
-                </p>
+                  <span
+                    aria-hidden="true"
+                    className="w-3.5 h-3.5 rounded-full border-2 border-action border-t-transparent animate-spin"
+                  />
+                  <span>{submitStep}</span>
+                </div>
               )}
+
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full min-h-[48px] px-5 py-3 rounded-md bg-action text-white font-semibold hover:bg-action-hover disabled:opacity-60 shadow-sm transition-colors"
+                className="w-full min-h-[50px] px-5 py-3 rounded-xl bg-cta text-white text-base font-semibold hover:bg-cta-hover disabled:opacity-60 transition-colors shadow-sm cursor-pointer"
               >
                 {submitting ? 'Submitting Report…' : 'Check Nearby & Submit Report'}
               </button>
             </div>
-          </form>
+          </div>
         </div>
-      </div>
+      </form>
 
       <DuplicateWarningModal
         open={showDuplicateModal}

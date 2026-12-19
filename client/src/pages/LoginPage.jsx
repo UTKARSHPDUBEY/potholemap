@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { FormField } from '../components/FormField.jsx';
+import { AlertCircleIcon, MapPinIcon } from '../components/Icons.jsx';
 import { PasswordField } from '../components/PasswordField.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { loginFormSchema } from '../validators/authSchemas.js';
@@ -85,77 +86,79 @@ export function LoginPage() {
   };
 
   return (
-    <section aria-labelledby="login-heading" className="max-w-md mx-auto py-4">
-      <div className="bg-white border border-border-subtle border-t-4 border-t-navy rounded-card shadow-sm overflow-hidden">
-        <div className="px-6 py-5 border-b border-border-subtle bg-surface/50">
-          <h1 id="login-heading" className="text-2xl font-bold text-ink">
-            Sign in to PotholeMap
-          </h1>
-          <p className="mt-1 text-sm text-ink-muted">
-            Use your registered citizen or seeded admin account.
-          </p>
-        </div>
-
-        <div className="p-6">
-          {serverError && (
-            <div
-              role="alert"
-              className="mb-5 p-3 rounded-md bg-status-openBg border border-status-openBorder text-sm font-medium text-status-openText flex items-center gap-2"
-            >
-              <span aria-hidden="true" className="font-bold">
-                !
-              </span>
-              <span>{serverError}</span>
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} noValidate>
-            <FormField
-              id="login-email"
-              name="email"
-              label="Email address"
-              type="email"
-              value={values.email}
-              onChange={handleChange('email')}
-              onBlur={handleBlur('email')}
-              error={errors.email}
-              autoComplete="username"
-              spellCheck={false}
-              enterKeyHint="next"
-              required
-              inputRef={emailRef}
-            />
-
-            <PasswordField
-              id="login-password"
-              name="password"
-              label="Password"
-              value={values.password}
-              onChange={handleChange('password')}
-              onBlur={handleBlur('password')}
-              error={errors.password}
-              autoComplete="current-password"
-              enterKeyHint="done"
-              required
-              inputRef={passwordRef}
-            />
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full min-h-[48px] px-4 py-2.5 rounded-md bg-action text-white font-semibold hover:bg-action-hover disabled:opacity-60 shadow-sm transition-colors"
-            >
-              {submitting ? 'Signing in…' : 'Sign In'}
-            </button>
-          </form>
-
-          <div className="mt-6 pt-5 border-t border-border-subtle text-sm text-ink-muted">
-            New to PotholeMap?{' '}
-            <Link to="/register" className="font-semibold text-action underline underline-offset-2">
-              Create a citizen account
-            </Link>
+    <section aria-labelledby="login-heading" className="max-w-md mx-auto py-4 sm:py-8">
+      <div className="bg-white/95 backdrop-blur-sm border border-border-subtle rounded-panel p-6 sm:p-8 shadow-card">
+        <div className="flex items-center gap-3 mb-4">
+          <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-action-soft text-action border border-[#BFDBFE]">
+            <MapPinIcon className="w-5 h-5" />
+          </span>
+          <div>
+            <h1 id="login-heading" className="text-2xl font-extrabold text-ink">
+              Welcome back
+            </h1>
+            <p className="text-xs text-ink-muted">Sign in to your citizen or admin account</p>
           </div>
         </div>
+
+        {serverError && (
+          <div
+            role="alert"
+            className="mt-4 p-3.5 rounded-xl bg-status-openBg border border-status-openBorder text-sm font-semibold text-status-openText flex items-center gap-2"
+          >
+            <AlertCircleIcon className="w-4 h-4 shrink-0" />
+            <span>{serverError}</span>
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} noValidate className="mt-6">
+          <FormField
+            id="login-email"
+            name="email"
+            label="Email address"
+            type="email"
+            value={values.email}
+            onChange={handleChange('email')}
+            onBlur={handleBlur('email')}
+            error={errors.email}
+            autoComplete="username"
+            spellCheck={false}
+            enterKeyHint="next"
+            required
+            inputRef={emailRef}
+          />
+
+          <PasswordField
+            id="login-password"
+            name="password"
+            label="Password"
+            value={values.password}
+            onChange={handleChange('password')}
+            onBlur={handleBlur('password')}
+            error={errors.password}
+            autoComplete="current-password"
+            enterKeyHint="done"
+            required
+            inputRef={passwordRef}
+          />
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-action text-white font-semibold hover:bg-action-hover disabled:opacity-60 transition-colors shadow-sm cursor-pointer"
+          >
+            {submitting ? 'Signing in…' : 'Sign In'}
+          </button>
+        </form>
+
+        <p className="mt-6 pt-4 border-t border-border-subtle text-sm text-ink-muted text-center">
+          New to PotholeMap?{' '}
+          <Link
+            to="/register"
+            className="font-semibold text-action hover:text-action-hover underline underline-offset-2"
+          >
+            Create a citizen account
+          </Link>
+        </p>
       </div>
     </section>
   );
