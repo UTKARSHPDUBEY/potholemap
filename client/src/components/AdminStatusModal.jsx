@@ -3,6 +3,7 @@ import { updateReportStatus } from '../api/reportApi.js';
 import { requestUploadSignature, uploadDirectToCloudinary } from '../api/uploadApi.js';
 import { ISSUE_TYPE_LABELS, STATUS_META } from '../utils/issueTokens.js';
 import { validatePhotoFile } from '../validators/reportSchemas.js';
+import { AlertCircleIcon, UploadCloudIcon } from './Icons.jsx';
 
 export function AdminStatusModal({ report, onClose, onSaved }) {
   const dialogRef = useRef(null);
@@ -92,10 +93,10 @@ export function AdminStatusModal({ report, onClose, onSaved }) {
         e.preventDefault();
         if (!submitting) onClose();
       }}
-      className="w-[min(92vw,32rem)] rounded-card border border-border-subtle bg-white p-6 text-ink shadow-xl"
+      className="w-[min(92vw,34rem)] rounded-panel border border-border-subtle bg-white p-6 text-ink shadow-glass"
     >
       {report && (
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-5">
           <div>
             <h1 id="status-modal-title" className="text-xl font-bold text-ink">
               Update Report Status
@@ -108,22 +109,23 @@ export function AdminStatusModal({ report, onClose, onSaved }) {
           {error && (
             <div
               role="alert"
-              className="p-3 rounded-md bg-status-openBg border border-status-openBorder text-sm text-status-openText font-medium"
+              className="p-3 rounded-xl bg-status-openBg border border-status-openBorder text-sm text-status-openText font-medium flex items-center gap-2"
             >
-              {error}
+              <AlertCircleIcon className="w-4 h-4 shrink-0" />
+              <span>{error}</span>
             </div>
           )}
 
           <fieldset className="space-y-2">
-            <legend className="text-sm font-semibold text-ink">New Status</legend>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <legend className="text-sm font-bold text-ink">Select Status</legend>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               {Object.entries(STATUS_META).map(([value, meta]) => (
                 <label
                   key={value}
-                  className={`flex items-center gap-2 min-h-[44px] px-3 py-2 rounded-md border cursor-pointer text-sm ${
+                  className={`flex items-center gap-2 min-h-[48px] px-3.5 py-2.5 rounded-xl border cursor-pointer text-sm transition-colors ${
                     status === value
-                      ? 'border-action bg-action/5 font-semibold text-ink'
-                      : 'border-border-strong bg-white text-ink'
+                      ? 'border-action bg-action-soft font-semibold text-action'
+                      : 'border-border-strong bg-white text-ink hover:bg-surface'
                   }`}
                 >
                   <input
@@ -141,28 +143,32 @@ export function AdminStatusModal({ report, onClose, onSaved }) {
           </fieldset>
 
           {report.status === 'resolved' && status !== 'resolved' && (
-            <p className="p-2.5 rounded-md bg-status-progressBg border border-status-progressBorder text-xs text-navy font-medium">
+            <p className="p-3 rounded-xl bg-status-progressBg border border-status-progressBorder text-xs text-status-progressText font-semibold">
               Reopening this report will clear its resolved timestamp.
             </p>
           )}
 
           {status === 'resolved' && (
-            <div className="space-y-1.5">
-              <label htmlFor="completion-photo" className="block text-sm font-semibold text-ink">
-                Completion (&ldquo;After&rdquo;) Photo (Optional)
+            <div className="space-y-2 p-4 rounded-xl bg-surface border border-border-subtle">
+              <label
+                htmlFor="completion-photo"
+                className="flex items-center gap-2 text-sm font-bold text-ink"
+              >
+                <UploadCloudIcon className="w-4 h-4 text-action" />
+                <span>Completion (&ldquo;After&rdquo;) Photo (Optional)</span>
               </label>
               <input
                 id="completion-photo"
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
                 onChange={handleFileChange}
-                className="block w-full text-sm text-ink file:mr-3 file:min-h-[40px] file:px-3 file:py-1.5 file:rounded-md file:border file:border-border-strong file:bg-surface file:text-xs file:font-semibold file:text-ink"
+                className="block w-full text-sm text-ink file:mr-3 file:min-h-[40px] file:px-3.5 file:py-1.5 file:rounded-lg file:border file:border-border-strong file:bg-white file:text-xs file:font-semibold file:text-ink hover:file:bg-action-soft cursor-pointer"
               />
               <p className="text-xs text-ink-muted">
                 JPG, PNG, or WebP up to 5 MB. Uploaded directly to Cloudinary completions folder.
               </p>
               {photoError && (
-                <p role="alert" className="text-xs font-medium text-status-openText">
+                <p role="alert" className="text-xs font-semibold text-status-openText">
                   ! {photoError}
                 </p>
               )}
@@ -170,25 +176,25 @@ export function AdminStatusModal({ report, onClose, onSaved }) {
           )}
 
           {stepMessage && (
-            <p role="status" aria-live="polite" className="text-xs font-medium text-action">
+            <p role="status" aria-live="polite" className="text-xs font-semibold text-action">
               {stepMessage}
             </p>
           )}
 
-          <div className="pt-2 flex flex-wrap justify-end gap-3">
+          <div className="pt-4 border-t border-border-subtle flex flex-wrap justify-end gap-3">
             <button
               type="button"
               autoFocus
               onClick={onClose}
               disabled={submitting}
-              className="min-h-[44px] px-4 py-2 rounded-md border border-border-strong bg-white text-sm font-semibold text-ink hover:bg-surface disabled:opacity-60"
+              className="min-h-[44px] px-4 py-2 rounded-xl border border-border-strong bg-white text-sm font-semibold text-ink hover:bg-surface disabled:opacity-60 transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting || Boolean(photoError)}
-              className="min-h-[44px] px-5 py-2 rounded-md bg-action text-white text-sm font-semibold hover:bg-action-hover disabled:opacity-60"
+              className="min-h-[44px] px-5 py-2 rounded-xl bg-action text-white text-sm font-semibold hover:bg-action-hover disabled:opacity-60 transition-colors shadow-sm cursor-pointer"
             >
               {submitting ? 'Saving…' : 'Save Status'}
             </button>

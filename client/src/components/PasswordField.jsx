@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AlertCircleIcon, EyeIcon } from './Icons.jsx';
 
 export function PasswordField({
   id,
@@ -22,7 +23,7 @@ export function PasswordField({
 
   return (
     <div className="mb-5">
-      <label htmlFor={id} className="block text-sm font-semibold text-ink mb-1">
+      <label htmlFor={id} className="block text-sm font-semibold text-ink mb-1.5">
         {label}
         {required && (
           <span aria-hidden="true" className="text-status-openText ml-0.5">
@@ -45,8 +46,10 @@ export function PasswordField({
           required={required}
           aria-invalid={error ? 'true' : 'false'}
           aria-describedby={describedBy}
-          className={`flex-1 min-w-0 min-h-[48px] px-3 py-2 rounded-md bg-white text-ink border ${
-            error ? 'border-status-openBorder bg-status-openBg/30' : 'border-border-strong'
+          className={`flex-1 min-w-0 min-h-[48px] px-3.5 py-2.5 rounded-xl bg-white text-ink border transition-colors ${
+            error
+              ? 'border-status-openAccent bg-status-openBg/40'
+              : 'border-border-strong hover:border-ink-muted'
           }`}
         />
 
@@ -55,14 +58,15 @@ export function PasswordField({
           onClick={() => setVisible((prev) => !prev)}
           aria-pressed={visible}
           aria-label={visible ? 'Hide password' : 'Show password'}
-          className="min-h-[48px] px-3 py-2 rounded-md border border-border-strong bg-white text-sm font-medium text-ink hover:bg-surface shrink-0"
+          className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3.5 py-2 rounded-xl border border-border-strong bg-white text-sm font-semibold text-ink hover:bg-surface shrink-0 transition-colors cursor-pointer"
         >
-          {visible ? 'Hide' : 'Show'}
+          <EyeIcon className="w-4 h-4 shrink-0" off={visible} />
+          <span>{visible ? 'Hide' : 'Show'}</span>
         </button>
       </div>
 
       {hint && (
-        <p id={hintId} className="mt-1 text-xs text-ink-muted">
+        <p id={hintId} className="mt-1.5 text-xs text-ink-muted">
           {hint}
         </p>
       )}
@@ -70,9 +74,9 @@ export function PasswordField({
       {error && (
         <p
           id={errorId}
-          className="mt-1 text-sm font-medium text-status-openText flex items-center gap-1.5"
+          className="mt-1.5 text-sm font-medium text-status-openText flex items-center gap-1.5"
         >
-          <span aria-hidden="true">!</span>
+          <AlertCircleIcon className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </p>
       )}
