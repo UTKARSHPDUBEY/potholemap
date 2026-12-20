@@ -6,9 +6,9 @@ import { SeverityBadge, StatusBadge } from '../components/IssueBadges.jsx';
 import { UpvoteButton } from '../components/UpvoteButton.jsx';
 import {
   createIssueDivIcon,
-  DARK_TILE_ATTRIBUTION,
-  DARK_TILE_URL,
   ISSUE_TYPE_LABELS,
+  OSM_TILE_ATTRIBUTION,
+  OSM_TILE_URL,
 } from '../utils/issueTokens.js';
 
 export function ReportDetailPage() {
@@ -195,7 +195,7 @@ export function ReportDetailPage() {
               className="h-[240px] w-full z-0"
               scrollWheelZoom={false}
             >
-              <TileLayer attribution={DARK_TILE_ATTRIBUTION} url={DARK_TILE_URL} />
+              <TileLayer attribution={OSM_TILE_ATTRIBUTION} url={OSM_TILE_URL} />
               <Marker position={[lat, lng]} icon={createIssueDivIcon(report)} />
             </MapContainer>
           </div>

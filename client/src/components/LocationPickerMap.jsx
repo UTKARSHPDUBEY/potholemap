@@ -2,10 +2,10 @@ import { useEffect } from 'react';
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import {
   createPickerDivIcon,
-  DARK_TILE_ATTRIBUTION,
-  DARK_TILE_URL,
   DEFAULT_MAP_CENTER,
   DEFAULT_MAP_ZOOM,
+  OSM_TILE_ATTRIBUTION,
+  OSM_TILE_URL,
 } from '../utils/issueTokens.js';
 
 function MapClickHandler({ onSelect }) {
@@ -38,7 +38,7 @@ export function LocationPickerMap({ lat, lng, onSelect }) {
     <div className="glass-panel rounded-card p-1.5">
       <div className="rounded-[8px] overflow-hidden border border-white/[0.1]">
         <MapContainer center={center} zoom={zoom} className="h-[300px] w-full z-0" scrollWheelZoom>
-          <TileLayer attribution={DARK_TILE_ATTRIBUTION} url={DARK_TILE_URL} />
+          <TileLayer attribution={OSM_TILE_ATTRIBUTION} url={OSM_TILE_URL} />
 
           <RecenterOnCoords lat={lat} lng={lng} zoom={16} />
           <MapClickHandler onSelect={onSelect} />

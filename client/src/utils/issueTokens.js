@@ -7,9 +7,9 @@ export const DEFAULT_MAP_CENTER = [
 
 export const DEFAULT_MAP_ZOOM = Number(import.meta.env.VITE_MAP_ZOOM) || 5;
 
-export const DARK_TILE_URL = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
-export const DARK_TILE_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
+export const OSM_TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+export const OSM_TILE_ATTRIBUTION =
+  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
 export const ISSUE_TYPE_OPTIONS = [
   { value: 'pothole', label: 'Pothole' },

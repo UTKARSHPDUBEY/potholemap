@@ -4,11 +4,11 @@ import { Link } from 'react-router-dom';
 import { fetchBboxReports } from '../api/reportApi.js';
 import {
   createIssueDivIcon,
-  DARK_TILE_ATTRIBUTION,
-  DARK_TILE_URL,
   DEFAULT_MAP_CENTER,
   DEFAULT_MAP_ZOOM,
   ISSUE_TYPE_LABELS,
+  OSM_TILE_ATTRIBUTION,
+  OSM_TILE_URL,
 } from '../utils/issueTokens.js';
 import { SeverityBadge, StatusBadge } from './IssueBadges.jsx';
 
@@ -175,7 +175,7 @@ export function IssueMap({ filters = {} }) {
               className="h-[420px] md:h-[520px] w-full z-0"
               scrollWheelZoom
             >
-              <TileLayer attribution={DARK_TILE_ATTRIBUTION} url={DARK_TILE_URL} />
+              <TileLayer attribution={OSM_TILE_ATTRIBUTION} url={OSM_TILE_URL} />
 
               <MapBoundsController onBoundsChange={handleBoundsChange} />
 
