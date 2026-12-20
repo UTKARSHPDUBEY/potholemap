@@ -14,12 +14,7 @@ export default {
         ],
       },
       colors: {
-        obsidian: '#07070B',
-        panel: {
-          DEFAULT: '#0F0F16',
-          glass: 'rgba(18, 18, 28, 0.72)',
-          input: '#0B0B12',
-        },
+        obsidian: '#06060A',
         ink: {
           DEFAULT: '#F8FAFC',
           secondary: '#94A3B8',
@@ -37,9 +32,9 @@ export default {
         bento: '16px',
       },
       boxShadow: {
-        bento: 'inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 16px 40px -18px rgba(0, 0, 0, 0.85)',
-        glow: '0 0 28px -4px rgba(124, 58, 237, 0.55)',
-        frame: 'inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 28px 80px -20px rgba(124, 58, 237, 0.25)',
+        glow: '0 0 28px -4px rgba(124, 58, 237, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35)',
+        frame:
+          'inset 0 1px 0 0 rgba(255, 255, 255, 0.22), 0 28px 80px -20px rgba(124, 58, 237, 0.35)',
       },
     },
   },

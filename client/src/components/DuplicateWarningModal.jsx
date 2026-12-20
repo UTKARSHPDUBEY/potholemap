@@ -34,7 +34,7 @@ export function DuplicateWarningModal({
         e.preventDefault();
         onClose();
       }}
-      className="w-[min(92vw,34rem)] rounded-bento border border-white/[0.12] bg-[#0F0F16] p-6 text-ink shadow-frame"
+      className="w-[min(92vw,34rem)] rounded-bento glass-modal p-6 text-ink"
     >
       <h1 id="duplicate-modal-title" className="text-xl font-bold tracking-[-0.02em] text-white">
         Similar issue reported {distanceLabel} away
@@ -48,7 +48,7 @@ export function DuplicateWarningModal({
         {nearbyReports.map((item) => (
           <li
             key={item._id}
-            className="p-3.5 rounded-card border border-white/[0.08] bg-panel-input flex flex-wrap items-center justify-between gap-3"
+            className="p-3.5 rounded-card border border-white/[0.12] bg-white/[0.04] backdrop-blur-md flex flex-wrap items-center justify-between gap-3"
           >
             <div className="space-y-1.5">
               <p className="text-sm font-semibold text-white">
@@ -65,7 +65,7 @@ export function DuplicateWarningModal({
             <Link
               to={`/reports/${item._id}`}
               onClick={onClose}
-              className="inline-flex items-center min-h-[40px] px-3.5 py-1.5 rounded-full btn-secondary-pill text-xs font-semibold transition-colors"
+              className="inline-flex items-center min-h-[40px] px-3.5 py-1.5 rounded-full glass-pill text-xs font-semibold transition-colors"
             >
               View existing
             </Link>
@@ -79,7 +79,7 @@ export function DuplicateWarningModal({
           autoFocus
           onClick={onClose}
           disabled={submitting}
-          className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-full btn-secondary-pill text-sm font-medium disabled:opacity-60 transition-colors"
+          className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-full glass-pill text-sm font-medium disabled:opacity-60 transition-colors"
         >
           Cancel
         </button>
@@ -88,7 +88,7 @@ export function DuplicateWarningModal({
           type="button"
           onClick={onSubmitAnyway}
           disabled={submitting}
-          className="inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-full btn-primary-pill text-sm font-semibold disabled:opacity-60 transition-all"
+          className="inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-full btn-glow text-sm font-semibold disabled:opacity-60 transition-all"
         >
           {submitting ? 'Submitting…' : 'Submit anyway'}
         </button>

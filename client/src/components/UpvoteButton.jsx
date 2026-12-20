@@ -53,7 +53,7 @@ export function UpvoteButton({ report, onUpdated }) {
   if (isOwner) {
     return (
       <span
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-xs font-medium text-ink-secondary"
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full glass-pill text-xs font-medium text-ink-secondary"
         title="You cannot upvote your own report"
       >
         Your report · {count} upvote{count === 1 ? '' : 's'}
@@ -69,7 +69,7 @@ export function UpvoteButton({ report, onUpdated }) {
         disabled={submitting || hasUpvoted}
         aria-pressed={hasUpvoted}
         className={`inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
-          hasUpvoted ? 'btn-primary-pill' : 'btn-secondary-pill'
+          hasUpvoted ? 'btn-glow' : 'glass-pill'
         } disabled:opacity-80`}
       >
         <svg

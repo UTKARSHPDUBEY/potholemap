@@ -6,7 +6,34 @@ export function Layout({ children }) {
   const { user } = useAuth();
 
   return (
-    <div className="min-h-screen flex flex-col obsidian-canvas text-ink">
+    <div className="relative min-h-screen flex flex-col bg-[#06060A] text-ink">
+      {/* Fixed ambient light field & faint grid behind all translucent glass surfaces */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+        <div
+          className="absolute inset-0 opacity-100"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px)',
+            backgroundSize: '48px 48px',
+          }}
+        />
+        <div
+          className="absolute -top-36 left-1/2 -translate-x-1/2 w-[780px] h-[520px] rounded-full blur-[130px]"
+          style={{ background: 'rgba(124, 58, 237, 0.22)' }}
+        />
+        <div
+          className="absolute top-[28%] -right-32 w-[560px] h-[560px] rounded-full blur-[135px]"
+          style={{ background: 'rgba(79, 70, 229, 0.16)' }}
+        />
+        <div
+          className="absolute bottom-[-10%] -left-24 w-[520px] h-[520px] rounded-full blur-[140px]"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(56, 189, 248, 0.12) 0%, rgba(217, 70, 239, 0.1) 60%, transparent 100%)',
+          }}
+        />
+      </div>
+
       <Navbar />
 
       <main
@@ -17,7 +44,7 @@ export function Layout({ children }) {
         {children}
       </main>
 
-      <footer className="border-t border-white/[0.08] bg-[#06060A]/90 backdrop-blur-md">
+      <footer className="border-t border-white/[0.1] bg-[#06060A]/65 backdrop-blur-xl">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 md:grid-cols-3 gap-8 text-sm">
           <div className="space-y-2.5">
             <p className="font-semibold text-white tracking-[-0.02em]">

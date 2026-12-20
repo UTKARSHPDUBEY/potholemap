@@ -11,7 +11,7 @@ export function AccountPage() {
 
   return (
     <section aria-labelledby="account-heading" className="max-w-lg mx-auto py-4 sm:py-8">
-      <div className="bento-card rounded-bento p-6 sm:p-8 space-y-6">
+      <div className="glass-panel rounded-bento p-6 sm:p-8 space-y-6">
         <div>
           <h1 id="account-heading" className="text-2xl font-bold tracking-[-0.02em] text-white">
             Account Session
@@ -45,7 +45,7 @@ export function AccountPage() {
           {user?.role === 'citizen' && (
             <Link
               to="/submit"
-              className="inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-full btn-primary-pill text-sm font-semibold transition-all"
+              className="inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-full btn-glow text-sm font-semibold transition-all"
             >
               Report an Issue
             </Link>
@@ -53,14 +53,14 @@ export function AccountPage() {
           {user?.role === 'admin' && (
             <Link
               to="/admin"
-              className="inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-full btn-primary-pill text-sm font-semibold transition-all"
+              className="inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-full btn-glow text-sm font-semibold transition-all"
             >
               Open Admin Console
             </Link>
           )}
           <Link
             to="/"
-            className="inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-full btn-secondary-pill text-sm font-medium transition-colors"
+            className="inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-full glass-pill text-sm font-medium transition-colors"
           >
             Explore Live Map
           </Link>

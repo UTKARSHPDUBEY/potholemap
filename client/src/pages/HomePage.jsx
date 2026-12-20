@@ -70,7 +70,7 @@ export function HomePage() {
       {/* Sharp Dark Hero */}
       <section aria-labelledby="hero-heading" className="pt-2 sm:pt-4 space-y-8">
         <div className="max-w-3xl space-y-5">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/[0.1] text-xs font-medium text-accent-bright">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-pill text-xs font-medium text-accent-bright">
             <span aria-hidden="true" className="w-2 h-2 rounded-full bg-accent-soft" />
             <span>Crowdsourced Civic Infrastructure Tracking</span>
           </div>
@@ -91,7 +91,7 @@ export function HomePage() {
             {user?.role === 'admin' ? (
               <Link
                 to="/admin"
-                className="inline-flex items-center justify-center min-h-[48px] px-6 py-2.5 rounded-full btn-primary-pill text-sm font-semibold transition-all"
+                className="inline-flex items-center justify-center min-h-[48px] px-6 py-2.5 rounded-full btn-glow text-sm font-semibold transition-all"
               >
                 Open Admin Console
               </Link>
@@ -99,7 +99,7 @@ export function HomePage() {
               <Link
                 to={user?.role === 'citizen' ? '/submit' : '/login'}
                 state={user ? undefined : { from: { pathname: '/submit' } }}
-                className="inline-flex items-center justify-center min-h-[48px] px-6 py-2.5 rounded-full btn-primary-pill text-sm font-semibold transition-all"
+                className="inline-flex items-center justify-center min-h-[48px] px-6 py-2.5 rounded-full btn-glow text-sm font-semibold transition-all"
               >
                 Report an Issue
               </Link>
@@ -107,7 +107,7 @@ export function HomePage() {
 
             <a
               href="#live-map-section"
-              className="inline-flex items-center justify-center min-h-[48px] px-6 py-2.5 rounded-full btn-secondary-pill text-sm font-medium transition-colors"
+              className="inline-flex items-center justify-center min-h-[48px] px-6 py-2.5 rounded-full glass-pill text-sm font-medium transition-colors"
             >
               Explore Map
             </a>
@@ -116,7 +116,7 @@ export function HomePage() {
 
         {/* Bento Capability Highlights (grounded strictly in real v1 features) */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bento-card rounded-bento p-5 space-y-1.5">
+          <div className="glass-card rounded-bento p-5 space-y-1.5">
             <p className="text-xs font-semibold uppercase tracking-wider text-accent-bright">
               Geospatial Deduplication
             </p>
@@ -127,7 +127,7 @@ export function HomePage() {
             </p>
           </div>
 
-          <div className="bento-card rounded-bento p-5 space-y-1.5">
+          <div className="glass-card rounded-bento p-5 space-y-1.5">
             <p className="text-xs font-semibold uppercase tracking-wider text-accent-bright">
               Direct Cloud Media
             </p>
@@ -138,7 +138,7 @@ export function HomePage() {
             </p>
           </div>
 
-          <div className="bento-card rounded-bento p-5 space-y-1.5">
+          <div className="glass-card rounded-bento p-5 space-y-1.5">
             <p className="text-xs font-semibold uppercase tracking-wider text-accent-bright">
               Public Accountability
             </p>
@@ -195,7 +195,7 @@ export function HomePage() {
           <div
             role="status"
             aria-live="polite"
-            className="bento-card rounded-bento p-6 text-sm text-ink-secondary"
+            className="glass-panel rounded-bento p-6 text-sm text-ink-secondary"
           >
             Loading reports…
           </div>
@@ -204,14 +204,14 @@ export function HomePage() {
         {listError && (
           <div
             role="alert"
-            className="rounded-bento bg-rose-500/15 border border-rose-400/40 p-4 text-sm text-rose-200 font-medium"
+            className="rounded-bento glass-panel border-rose-400/40 p-4 text-sm text-rose-200 font-medium"
           >
             {listError}
           </div>
         )}
 
         {!listLoading && !listError && reports.length === 0 && (
-          <div className="bento-card rounded-bento p-6 text-sm text-ink-secondary">
+          <div className="glass-panel rounded-bento p-6 text-sm text-ink-secondary">
             No road issues match the current filters.
           </div>
         )}
@@ -226,7 +226,7 @@ export function HomePage() {
                 return (
                   <li
                     key={report._id}
-                    className="bento-card rounded-bento p-5 flex flex-col justify-between gap-4 hover:border-white/[0.16] transition-colors"
+                    className="glass-card rounded-bento p-5 flex flex-col justify-between gap-4 hover:border-white/[0.22] transition-colors"
                   >
                     <div className="space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -275,7 +275,7 @@ export function HomePage() {
                     type="button"
                     disabled={page <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="min-h-[42px] px-4 py-2 rounded-full btn-secondary-pill text-sm font-medium disabled:opacity-45 transition-colors"
+                    className="min-h-[42px] px-4 py-2 rounded-full glass-pill text-sm font-medium disabled:opacity-45 transition-colors"
                   >
                     Previous
                   </button>
@@ -283,7 +283,7 @@ export function HomePage() {
                     type="button"
                     disabled={page >= pagination.totalPages}
                     onClick={() => setPage((p) => p + 1)}
-                    className="min-h-[42px] px-4 py-2 rounded-full btn-secondary-pill text-sm font-medium disabled:opacity-45 transition-colors"
+                    className="min-h-[42px] px-4 py-2 rounded-full glass-pill text-sm font-medium disabled:opacity-45 transition-colors"
                   >
                     Next
                   </button>

@@ -46,7 +46,7 @@ export function AdminDeleteModal({ report, onClose, onDeleted }) {
         e.preventDefault();
         if (!submitting) onClose();
       }}
-      className="w-[min(92vw,28rem)] rounded-bento border border-white/[0.12] bg-[#0F0F16] p-6 text-ink shadow-frame"
+      className="w-[min(92vw,28rem)] rounded-bento glass-modal p-6 text-ink"
     >
       {report && (
         <div className="space-y-4">
@@ -77,7 +77,7 @@ export function AdminDeleteModal({ report, onClose, onDeleted }) {
               autoFocus
               onClick={onClose}
               disabled={submitting}
-              className="min-h-[44px] px-4 py-2 rounded-full btn-secondary-pill text-sm font-medium disabled:opacity-60 transition-colors"
+              className="min-h-[44px] px-4 py-2 rounded-full glass-pill text-sm font-medium disabled:opacity-60 transition-colors"
             >
               Cancel
             </button>

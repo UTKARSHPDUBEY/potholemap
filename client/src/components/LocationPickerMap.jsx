@@ -35,27 +35,29 @@ export function LocationPickerMap({ lat, lng, onSelect }) {
   const zoom = hasCoords ? 16 : DEFAULT_MAP_ZOOM;
 
   return (
-    <div className="rounded-card overflow-hidden border border-white/[0.14] bg-[#0B0B12] shadow-bento">
-      <MapContainer center={center} zoom={zoom} className="h-[300px] w-full z-0" scrollWheelZoom>
-        <TileLayer attribution={DARK_TILE_ATTRIBUTION} url={DARK_TILE_URL} />
+    <div className="glass-panel rounded-card p-1.5">
+      <div className="rounded-[8px] overflow-hidden border border-white/[0.1]">
+        <MapContainer center={center} zoom={zoom} className="h-[300px] w-full z-0" scrollWheelZoom>
+          <TileLayer attribution={DARK_TILE_ATTRIBUTION} url={DARK_TILE_URL} />
 
-        <RecenterOnCoords lat={lat} lng={lng} zoom={16} />
-        <MapClickHandler onSelect={onSelect} />
+          <RecenterOnCoords lat={lat} lng={lng} zoom={16} />
+          <MapClickHandler onSelect={onSelect} />
 
-        {hasCoords && (
-          <Marker
-            position={[lat, lng]}
-            icon={createPickerDivIcon()}
-            draggable
-            eventHandlers={{
-              dragend(event) {
-                const pos = event.target.getLatLng();
-                onSelect(pos.lat, pos.lng);
-              },
-            }}
-          />
-        )}
-      </MapContainer>
+          {hasCoords && (
+            <Marker
+              position={[lat, lng]}
+              icon={createPickerDivIcon()}
+              draggable
+              eventHandlers={{
+                dragend(event) {
+                  const pos = event.target.getLatLng();
+                  onSelect(pos.lat, pos.lng);
+                },
+              }}
+            />
+          )}
+        </MapContainer>
+      </div>
     </div>
   );
 }

@@ -92,7 +92,7 @@ export function AdminStatusModal({ report, onClose, onSaved }) {
         e.preventDefault();
         if (!submitting) onClose();
       }}
-      className="w-[min(92vw,32rem)] rounded-bento border border-white/[0.12] bg-[#0F0F16] p-6 text-ink shadow-frame"
+      className="w-[min(92vw,32rem)] rounded-bento glass-modal p-6 text-ink"
     >
       {report && (
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -122,8 +122,8 @@ export function AdminStatusModal({ report, onClose, onSaved }) {
                   key={value}
                   className={`flex items-center gap-2 min-h-[44px] px-3 py-2 rounded-xl border cursor-pointer text-sm transition-colors ${
                     status === value
-                      ? 'border-accent-soft bg-accent-violet/15 font-semibold text-white'
-                      : 'border-white/[0.12] bg-panel-input text-ink-secondary hover:border-white/[0.22]'
+                      ? 'border-accent-soft bg-accent-violet/20 font-semibold text-white'
+                      : 'border-white/[0.12] bg-white/[0.04] text-ink-secondary hover:border-white/[0.22]'
                   }`}
                 >
                   <input
@@ -184,14 +184,14 @@ export function AdminStatusModal({ report, onClose, onSaved }) {
               autoFocus
               onClick={onClose}
               disabled={submitting}
-              className="min-h-[44px] px-4 py-2 rounded-full btn-secondary-pill text-sm font-medium disabled:opacity-60 transition-colors"
+              className="min-h-[44px] px-4 py-2 rounded-full glass-pill text-sm font-medium disabled:opacity-60 transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting || Boolean(photoError)}
-              className="min-h-[44px] px-5 py-2 rounded-full btn-primary-pill text-sm font-semibold disabled:opacity-60 transition-all"
+              className="min-h-[44px] px-5 py-2 rounded-full btn-glow text-sm font-semibold disabled:opacity-60 transition-all"
             >
               {submitting ? 'Saving…' : 'Save Status'}
             </button>

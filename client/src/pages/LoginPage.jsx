@@ -86,7 +86,7 @@ export function LoginPage() {
 
   return (
     <section aria-labelledby="login-heading" className="max-w-md mx-auto py-4 sm:py-8">
-      <div className="bento-card rounded-bento p-6 sm:p-8">
+      <div className="glass-panel rounded-bento p-6 sm:p-8">
         <h1 id="login-heading" className="text-2xl font-bold tracking-[-0.02em] text-white">
           Sign in to PotholeMap
         </h1>
@@ -137,7 +137,7 @@ export function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full min-h-[48px] px-5 py-2.5 rounded-full btn-primary-pill text-sm font-semibold disabled:opacity-60 transition-all"
+            className="w-full min-h-[48px] px-5 py-2.5 rounded-full btn-glow text-sm font-semibold disabled:opacity-60 transition-all"
           >
             {submitting ? 'Signing in…' : 'Sign In'}
           </button>

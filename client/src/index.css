@@ -23,7 +23,7 @@
   }
 
   body {
-    background-color: #07070b;
+    background-color: #06060a;
     color: #f8fafc;
     margin: 0;
   }
@@ -41,6 +41,11 @@
     font-size: max(1rem, 1em);
   }
 
+  select option {
+    background-color: #0e0e18;
+    color: #f8fafc;
+  }
+
   :focus-visible {
     outline: 3px solid #a78bfa;
     outline-offset: 2px;
@@ -51,60 +56,87 @@
   }
 
   dialog::backdrop {
-    background-color: rgba(4, 4, 8, 0.78);
-    backdrop-filter: blur(6px);
+    background-color: rgba(4, 4, 8, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     overflow: hidden;
     overscroll-behavior: contain;
   }
 }
 
-/* Deep obsidian ambient canvas with top violet glow & 48px hairline grid */
-.obsidian-canvas {
-  background-color: #07070b;
-  background-image:
-    radial-gradient(ellipse 80% 45% at 50% -5%, rgba(139, 92, 246, 0.14), transparent 70%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size:
-    100% 100%,
-    48px 48px,
-    48px 48px;
-}
-
-.bento-card {
-  background-color: rgba(18, 18, 28, 0.72);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+/* Frosted Obsidian Glassmorphism Primitives */
+.glass-panel,
+.glass-card {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 16px 40px -18px rgba(0, 0, 0, 0.85);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.2),
+    inset 0 0 24px rgba(139, 92, 246, 0.04),
+    0 20px 50px -15px rgba(0, 0, 0, 0.65);
 }
 
-.btn-primary-pill {
-  background-image: linear-gradient(135deg, #7c3aed 0%, #6366f1 100%);
-  color: #ffffff;
+.glass-modal {
+  background: linear-gradient(135deg, rgba(28, 28, 44, 0.82) 0%, rgba(14, 14, 24, 0.78) 100%);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
   border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 0 26px -4px rgba(124, 58, 237, 0.6);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+    inset 0 0 28px rgba(139, 92, 246, 0.08),
+    0 28px 70px -15px rgba(0, 0, 0, 0.8);
 }
 
-.btn-primary-pill:hover:not(:disabled) {
+.glass-pill {
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
+}
+
+.glass-pill:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.26);
+}
+
+.glass-nav {
+  background: rgba(10, 10, 18, 0.55);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.btn-glow {
+  background-image: linear-gradient(135deg, #7c3aed 0%, #6366f1 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 0 28px -4px rgba(124, 58, 237, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.btn-glow:hover:not(:disabled) {
   filter: brightness(1.08);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 0 32px -2px rgba(124, 58, 237, 0.75);
+    0 0 36px -2px rgba(124, 58, 237, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
 }
 
-.btn-secondary-pill {
-  background-color: rgba(255, 255, 255, 0.06);
+.glass-input {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   color: #f8fafc;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
-.btn-secondary-pill:hover:not(:disabled) {
-  background-color: rgba(255, 255, 255, 0.11);
-  border-color: rgba(255, 255, 255, 0.2);
+.glass-input:hover {
+  border-color: rgba(255, 255, 255, 0.24);
 }
 
 .visually-hidden:where(:not(:focus-within, :active)) {
@@ -124,18 +156,22 @@
   border: 0;
 }
 
-/* Dark theme Leaflet overrides so popups & controls integrate with the obsidian frame */
+/* Dark theme Leaflet overrides so popups & controls integrate with the frosted obsidian frame */
 .leaflet-container {
-  background: #0a0a10;
+  background: #09090f;
   font-family: inherit;
 }
 
 .leaflet-popup-content-wrapper,
 .leaflet-popup-tip {
-  background: #12121c;
+  background: rgba(16, 16, 26, 0.86);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
   color: #f8fafc;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 14px 36px rgba(0, 0, 0, 0.75);
 }
 
 .leaflet-popup-close-button {
@@ -143,17 +179,19 @@
 }
 
 .leaflet-bar a {
-  background-color: #12121c !important;
+  background-color: rgba(16, 16, 26, 0.82) !important;
+  backdrop-filter: blur(12px);
   color: #f8fafc !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
 }
 
 .leaflet-bar a:hover {
-  background-color: #1e1e2e !important;
+  background-color: rgba(36, 36, 56, 0.9) !important;
 }
 
 .leaflet-control-attribution {
-  background: rgba(7, 7, 11, 0.82) !important;
+  background: rgba(6, 6, 10, 0.78) !important;
+  backdrop-filter: blur(8px);
   color: #94a3b8 !important;
 }
 

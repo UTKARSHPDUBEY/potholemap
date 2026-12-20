@@ -52,7 +52,7 @@ export function ReportDetailPage() {
       <div
         role="status"
         aria-live="polite"
-        className="max-w-3xl mx-auto bento-card rounded-bento p-6 text-sm text-ink-secondary"
+        className="max-w-3xl mx-auto glass-panel rounded-bento p-6 text-sm text-ink-secondary"
       >
         Loading report details…
       </div>
@@ -63,7 +63,7 @@ export function ReportDetailPage() {
     return (
       <section
         aria-labelledby="detail-error-heading"
-        className="max-w-xl mx-auto bento-card rounded-bento border-rose-400/40 p-6 space-y-4"
+        className="max-w-xl mx-auto glass-panel rounded-bento border-rose-400/40 p-6 space-y-4"
       >
         <h1 id="detail-error-heading" className="text-xl font-bold text-rose-200">
           Report unavailable
@@ -71,7 +71,7 @@ export function ReportDetailPage() {
         <p className="text-sm text-ink-secondary">{error || 'This report could not be found.'}</p>
         <Link
           to="/"
-          className="inline-flex items-center min-h-[44px] px-5 py-2 rounded-full btn-primary-pill text-sm font-semibold transition-all"
+          className="inline-flex items-center min-h-[44px] px-5 py-2 rounded-full btn-glow text-sm font-semibold transition-all"
         >
           Back to Map
         </Link>
@@ -88,13 +88,13 @@ export function ReportDetailPage() {
       <div>
         <Link
           to="/"
-          className="inline-flex items-center min-h-[40px] px-4 py-1.5 rounded-full btn-secondary-pill text-xs font-semibold transition-colors"
+          className="inline-flex items-center min-h-[40px] px-4 py-1.5 rounded-full glass-pill text-xs font-semibold transition-colors"
         >
           &larr; Back to Live Map
         </Link>
       </div>
 
-      <div className="bento-card rounded-bento p-6 sm:p-8 space-y-6">
+      <div className="glass-panel rounded-bento p-6 sm:p-8 space-y-6">
         <header className="space-y-4 border-b border-white/[0.08] pb-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h1
@@ -139,7 +139,7 @@ export function ReportDetailPage() {
         </header>
 
         <div className={`grid gap-4 ${report.completionPhotoUrl ? 'md:grid-cols-2' : ''}`}>
-          <figure className="space-y-2 p-3 rounded-card bg-panel-input border border-white/[0.08]">
+          <figure className="space-y-2 p-3 rounded-card bg-white/[0.04] border border-white/[0.1] backdrop-blur-md">
             <img
               src={report.photoUrl}
               alt={`${issueLabel} reported at ${areaLabel}`}
@@ -151,7 +151,7 @@ export function ReportDetailPage() {
           </figure>
 
           {report.completionPhotoUrl && (
-            <figure className="space-y-2 p-3 rounded-card bg-panel-input border border-emerald-400/35">
+            <figure className="space-y-2 p-3 rounded-card bg-white/[0.04] border border-emerald-400/35 backdrop-blur-md">
               <img
                 src={report.completionPhotoUrl}
                 alt={`Completed repair for ${issueLabel} at ${areaLabel}`}
@@ -167,7 +167,7 @@ export function ReportDetailPage() {
         {report.description && (
           <section
             aria-labelledby="desc-heading"
-            className="p-4 rounded-card bg-panel-input border border-white/[0.08] space-y-1.5"
+            className="p-4 rounded-card bg-white/[0.04] border border-white/[0.1] backdrop-blur-md space-y-1.5"
           >
             <h2
               id="desc-heading"
@@ -188,7 +188,7 @@ export function ReportDetailPage() {
           >
             Pinned Coordinates ({lat.toFixed(5)}, {lng.toFixed(5)})
           </h2>
-          <div className="rounded-card overflow-hidden border border-white/[0.12] bg-panel-input">
+          <div className="rounded-card overflow-hidden border border-white/[0.12] bg-white/[0.03]">
             <MapContainer
               center={[lat, lng]}
               zoom={16}

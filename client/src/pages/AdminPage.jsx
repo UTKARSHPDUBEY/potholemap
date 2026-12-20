@@ -133,7 +133,7 @@ export function AdminPage() {
           <div
             role="status"
             aria-live="polite"
-            className="bento-card rounded-bento p-6 text-sm text-ink-secondary"
+            className="glass-panel rounded-bento p-6 text-sm text-ink-secondary"
           >
             Loading summary statistics…
           </div>
@@ -142,7 +142,7 @@ export function AdminPage() {
         {statsError && (
           <div
             role="alert"
-            className="rounded-bento bg-rose-500/15 border border-rose-400/40 p-4 text-sm text-rose-200 font-medium"
+            className="rounded-bento glass-panel border-rose-400/40 p-4 text-sm text-rose-200 font-medium"
           >
             {statsError}
           </div>
@@ -151,14 +151,14 @@ export function AdminPage() {
         {!statsLoading && !statsError && stats && (
           <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bento-card rounded-bento p-5 border-rose-400/30">
+              <div className="glass-card rounded-bento p-5 border-rose-400/35">
                 <p className="text-xs font-semibold uppercase tracking-wider text-rose-200">
                   Open Issues
                 </p>
                 <p className="mt-2 text-3xl font-bold text-white">{stats.countsByStatus.open}</p>
               </div>
 
-              <div className="bento-card rounded-bento p-5 border-amber-400/30">
+              <div className="glass-card rounded-bento p-5 border-amber-400/35">
                 <p className="text-xs font-semibold uppercase tracking-wider text-amber-200">
                   In Progress
                 </p>
@@ -167,7 +167,7 @@ export function AdminPage() {
                 </p>
               </div>
 
-              <div className="bento-card rounded-bento p-5 border-emerald-400/30">
+              <div className="glass-card rounded-bento p-5 border-emerald-400/35">
                 <p className="text-xs font-semibold uppercase tracking-wider text-emerald-200">
                   Resolved
                 </p>
@@ -176,7 +176,7 @@ export function AdminPage() {
                 </p>
               </div>
 
-              <div className="bento-card rounded-bento p-5 border-accent-soft/35">
+              <div className="glass-card rounded-bento p-5 border-accent-soft/40">
                 <p className="text-xs font-semibold uppercase tracking-wider text-accent-bright">
                   This Month / Total
                 </p>
@@ -187,7 +187,7 @@ export function AdminPage() {
               </div>
             </div>
 
-            <div className="bento-card rounded-bento p-5">
+            <div className="glass-panel rounded-bento p-5">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-subtle">
                 Top Reported Localities
               </h3>
@@ -198,7 +198,7 @@ export function AdminPage() {
                   {stats.topAreas.map((item) => (
                     <li
                       key={item.areaName}
-                      className="px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/[0.1] text-xs font-semibold text-ink-subtle"
+                      className="px-3.5 py-1.5 rounded-full glass-pill text-xs font-semibold text-ink-subtle"
                     >
                       {item.areaName}: <span className="text-white">{item.count}</span>
                     </li>
@@ -231,7 +231,7 @@ export function AdminPage() {
           <div
             role="status"
             aria-live="polite"
-            className="bento-card rounded-bento p-6 text-sm text-ink-secondary"
+            className="glass-panel rounded-bento p-6 text-sm text-ink-secondary"
           >
             Loading reports queue…
           </div>
@@ -240,14 +240,14 @@ export function AdminPage() {
         {listError && (
           <div
             role="alert"
-            className="rounded-bento bg-rose-500/15 border border-rose-400/40 p-4 text-sm text-rose-200 font-medium"
+            className="rounded-bento glass-panel border-rose-400/40 p-4 text-sm text-rose-200 font-medium"
           >
             {listError}
           </div>
         )}
 
         {!listLoading && !listError && reports.length === 0 && (
-          <div className="bento-card rounded-bento p-6 text-sm text-ink-secondary">
+          <div className="glass-panel rounded-bento p-6 text-sm text-ink-secondary">
             No reports match the selected filters.
           </div>
         )}
@@ -258,7 +258,7 @@ export function AdminPage() {
               tabIndex={0}
               role="region"
               aria-labelledby="admin-table-caption"
-              className="overflow-x-auto bento-card rounded-bento"
+              className="overflow-x-auto glass-panel rounded-bento"
             >
               <table className="w-full text-left border-collapse text-sm">
                 <caption
@@ -349,7 +349,7 @@ export function AdminPage() {
                             <button
                               type="button"
                               onClick={() => setEditingReport(report)}
-                              className="min-h-[38px] px-3.5 py-1.5 rounded-full btn-primary-pill text-xs font-semibold transition-all"
+                              className="min-h-[38px] px-3.5 py-1.5 rounded-full btn-glow text-xs font-semibold transition-all"
                             >
                               Update Status
                             </button>
@@ -382,7 +382,7 @@ export function AdminPage() {
                     type="button"
                     disabled={page <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="min-h-[42px] px-4 py-2 rounded-full btn-secondary-pill text-sm font-medium disabled:opacity-45 transition-colors"
+                    className="min-h-[42px] px-4 py-2 rounded-full glass-pill text-sm font-medium disabled:opacity-45 transition-colors"
                   >
                     Previous
                   </button>
@@ -390,7 +390,7 @@ export function AdminPage() {
                     type="button"
                     disabled={page >= pagination.totalPages}
                     onClick={() => setPage((p) => p + 1)}
-                    className="min-h-[42px] px-4 py-2 rounded-full btn-secondary-pill text-sm font-medium disabled:opacity-45 transition-colors"
+                    className="min-h-[42px] px-4 py-2 rounded-full glass-pill text-sm font-medium disabled:opacity-45 transition-colors"
                   >
                     Next
                   </button>

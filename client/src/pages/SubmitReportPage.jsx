@@ -213,7 +213,7 @@ export function SubmitReportPage() {
 
   return (
     <section aria-labelledby="submit-heading" className="max-w-3xl mx-auto space-y-6">
-      <div className="bento-card rounded-bento p-6 sm:p-8">
+      <div className="glass-panel rounded-bento p-6 sm:p-8">
         <div className="space-y-1.5">
           <h1
             id="submit-heading"
@@ -244,7 +244,7 @@ export function SubmitReportPage() {
                 type="button"
                 onClick={requestDeviceLocation}
                 disabled={geoStatus === 'requesting'}
-                className="inline-flex items-center min-h-[40px] px-4 py-1.5 rounded-full btn-secondary-pill text-xs font-semibold disabled:opacity-60 transition-colors"
+                className="inline-flex items-center min-h-[40px] px-4 py-1.5 rounded-full glass-pill text-xs font-semibold disabled:opacity-60 transition-colors"
               >
                 {geoStatus === 'requesting' ? 'Detecting GPS…' : 'Use Device GPS'}
               </button>
@@ -253,7 +253,7 @@ export function SubmitReportPage() {
             <div
               role="status"
               aria-live="polite"
-              className="p-3.5 rounded-card bg-panel-input border border-white/[0.08] text-sm space-y-1.5"
+              className="p-3.5 rounded-card bg-white/[0.04] border border-white/[0.1] backdrop-blur-md text-sm space-y-1.5"
             >
               <p className="text-ink-secondary">{geoMessage || 'Select a location on the map.'}</p>
               {locationSource && Number.isFinite(coords.lat) && Number.isFinite(coords.lng) ? (
@@ -296,8 +296,8 @@ export function SubmitReportPage() {
                   key={option.value}
                   className={`flex items-center gap-3 min-h-[48px] px-4 py-2.5 rounded-xl border cursor-pointer transition-colors ${
                     issueType === option.value
-                      ? 'border-accent-soft bg-accent-violet/15 font-semibold text-white'
-                      : 'border-white/[0.12] bg-panel-input text-ink-secondary hover:border-white/[0.22]'
+                      ? 'border-accent-soft bg-accent-violet/20 font-semibold text-white'
+                      : 'border-white/[0.12] bg-white/[0.04] text-ink-secondary hover:border-white/[0.22]'
                   }`}
                 >
                   <input
@@ -328,8 +328,8 @@ export function SubmitReportPage() {
                   key={option.value}
                   className={`flex items-center gap-2.5 min-h-[48px] px-4 py-2.5 rounded-full border cursor-pointer transition-colors ${
                     severity === option.value
-                      ? 'border-accent-soft bg-accent-violet/15 font-semibold text-white'
-                      : 'border-white/[0.12] bg-panel-input text-ink-secondary hover:border-white/[0.22]'
+                      ? 'border-accent-soft bg-accent-violet/20 font-semibold text-white'
+                      : 'border-white/[0.12] bg-white/[0.04] text-ink-secondary hover:border-white/[0.22]'
                   }`}
                 >
                   <input
@@ -354,7 +354,7 @@ export function SubmitReportPage() {
                 *
               </span>
             </label>
-            <div className="p-4 rounded-bento border border-dashed border-white/[0.18] bg-panel-input space-y-3">
+            <div className="p-4 rounded-bento border border-dashed border-white/[0.2] bg-white/[0.04] backdrop-blur-md space-y-3">
               <input
                 ref={fileInputRef}
                 id="report-photo"
@@ -405,7 +405,7 @@ export function SubmitReportPage() {
               onChange={(e) => setDescription(e.target.value)}
               aria-describedby="description-hint"
               placeholder="Landmark or extra context (e.g., near bus stop, lane blocked)…"
-              className="w-full p-3.5 rounded-xl bg-panel-input text-ink placeholder:text-ink-secondary/70 border border-white/[0.14] hover:border-white/[0.24] focus:border-accent-soft transition-colors"
+              className="w-full p-3.5 rounded-xl glass-input placeholder:text-ink-secondary/70 focus:border-accent-soft transition-colors"
             />
             <p id="description-hint" className="text-xs text-ink-secondary">
               {description.length}/{DESCRIPTION_MAX_LENGTH} characters
@@ -428,7 +428,7 @@ export function SubmitReportPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full min-h-[48px] px-6 py-3 rounded-full btn-primary-pill text-sm font-semibold disabled:opacity-60 transition-all"
+              className="w-full min-h-[48px] px-6 py-3 rounded-full btn-glow text-sm font-semibold disabled:opacity-60 transition-all"
             >
               {submitting ? 'Submitting Report…' : 'Submit Report'}
             </button>

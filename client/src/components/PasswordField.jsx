@@ -45,10 +45,8 @@ export function PasswordField({
           required={required}
           aria-invalid={error ? 'true' : 'false'}
           aria-describedby={describedBy}
-          className={`flex-1 min-w-0 min-h-[48px] px-3.5 py-2.5 rounded-xl bg-panel-input text-ink placeholder:text-ink-secondary/70 border transition-colors ${
-            error
-              ? 'border-rose-400/70 bg-rose-950/20'
-              : 'border-white/[0.14] hover:border-white/[0.24] focus:border-accent-soft'
+          className={`flex-1 min-w-0 min-h-[48px] px-3.5 py-2.5 rounded-xl glass-input placeholder:text-ink-secondary/70 transition-colors ${
+            error ? 'border-rose-400/70 bg-rose-950/25' : 'focus:border-accent-soft'
           }`}
         />
 
@@ -57,7 +55,7 @@ export function PasswordField({
           onClick={() => setVisible((prev) => !prev)}
           aria-pressed={visible}
           aria-label={visible ? 'Hide password' : 'Show password'}
-          className="min-h-[48px] px-4 py-2 rounded-xl btn-secondary-pill text-sm font-medium shrink-0 transition-colors"
+          className="min-h-[48px] px-4 py-2 rounded-xl glass-pill text-sm font-medium shrink-0 transition-colors"
         >
           {visible ? 'Hide' : 'Show'}
         </button>

@@ -41,10 +41,10 @@ export function ReportFilterBar({ filters, onApply, onReset, heading = 'Filter r
   );
 
   const controlClass =
-    'w-full min-h-[42px] px-3.5 py-1.5 rounded-full bg-panel-input border border-white/[0.12] hover:border-white/[0.22] focus:border-accent-soft text-sm text-ink placeholder:text-ink-secondary/70 transition-colors';
+    'w-full min-h-[42px] px-3.5 py-1.5 rounded-full glass-input focus:border-accent-soft text-sm text-ink placeholder:text-ink-secondary/70 transition-colors';
 
   return (
-    <search className="bento-card rounded-bento p-4 sm:p-5">
+    <search className="glass-panel rounded-bento p-4 sm:p-5">
       <form onSubmit={handleSubmit} aria-labelledby={headingId} className="space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2
@@ -150,14 +150,14 @@ export function ReportFilterBar({ filters, onApply, onReset, heading = 'Filter r
           <div className="flex gap-2">
             <button
               type="submit"
-              className="flex-1 min-h-[42px] px-4 py-2 rounded-full btn-primary-pill text-sm font-semibold transition-all"
+              className="flex-1 min-h-[42px] px-4 py-2 rounded-full btn-glow text-sm font-semibold transition-all"
             >
               Apply
             </button>
             <button
               type="button"
               onClick={handleReset}
-              className="min-h-[42px] px-4 py-2 rounded-full btn-secondary-pill text-sm font-medium transition-colors"
+              className="min-h-[42px] px-4 py-2 rounded-full glass-pill text-sm font-medium transition-colors"
             >
               Reset
             </button>

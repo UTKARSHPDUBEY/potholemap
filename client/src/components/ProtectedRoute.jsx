@@ -10,7 +10,7 @@ export function ProtectedRoute({ children, allowedRoles }) {
       <div
         role="status"
         aria-live="polite"
-        className="bento-card rounded-bento p-6 max-w-lg mx-auto text-sm text-ink-secondary"
+        className="glass-panel rounded-bento p-6 max-w-lg mx-auto text-sm text-ink-secondary"
       >
         Checking your session…
       </div>
@@ -25,7 +25,7 @@ export function ProtectedRoute({ children, allowedRoles }) {
     return (
       <section
         aria-labelledby="forbidden-heading"
-        className="bento-card rounded-bento p-6 max-w-lg mx-auto border-rose-400/40"
+        className="glass-panel rounded-bento p-6 max-w-lg mx-auto border-rose-400/40"
       >
         <h1 id="forbidden-heading" className="text-xl font-bold text-rose-200">
           Access denied

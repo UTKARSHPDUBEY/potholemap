@@ -24,15 +24,15 @@ export function Navbar() {
     [
       'inline-flex items-center min-h-[40px] px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors',
       isActive
-        ? 'bg-white/[0.11] text-white border border-white/[0.14] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
+        ? 'glass-pill text-white'
         : 'text-ink-secondary hover:text-white hover:bg-white/[0.06]',
     ].join(' ');
 
   return (
-    <header className="sticky top-0 z-40 bg-obsidian/75 backdrop-blur-xl border-b border-white/[0.08]">
+    <header className="sticky top-0 z-40 glass-nav">
       <a
         href="#main-content"
-        className="visually-hidden focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:px-4 focus:py-2 focus:text-sm focus:font-semibold btn-primary-pill"
+        className="visually-hidden focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:px-4 focus:py-2 focus:text-sm focus:font-semibold btn-glow"
       >
         Skip to main content
       </a>
@@ -44,7 +44,7 @@ export function Navbar() {
         >
           <span
             aria-hidden="true"
-            className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-br from-accent-violet to-accent-indigo shadow-glow border border-white/20"
+            className="inline-flex items-center justify-center w-8 h-8 rounded-lg btn-glow"
           >
             <svg viewBox="0 0 24 24" className="w-4 h-4 text-white" fill="none">
               <path
@@ -64,7 +64,7 @@ export function Navbar() {
 
         <button
           type="button"
-          className="md:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-4 py-2 rounded-full btn-secondary-pill text-sm font-medium"
+          className="md:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-4 py-2 rounded-full glass-pill text-sm font-medium"
           aria-expanded={menuOpen}
           aria-controls={menuId}
           onClick={() => setMenuOpen((prev) => !prev)}
@@ -75,7 +75,7 @@ export function Navbar() {
         <nav
           id={menuId}
           aria-label="Primary"
-          className={`${menuOpen ? 'flex' : 'hidden'} md:flex w-full md:w-auto flex-col md:flex-row md:items-center gap-3 pt-3 md:pt-0 border-t md:border-t-0 border-white/[0.08]`}
+          className={`${menuOpen ? 'flex' : 'hidden'} md:flex w-full md:w-auto flex-col md:flex-row md:items-center gap-3 pt-3 md:pt-0 border-t md:border-t-0 border-white/[0.1]`}
         >
           <ul className="flex flex-col md:flex-row md:items-center gap-1.5">
             <li>
@@ -114,14 +114,14 @@ export function Navbar() {
               <NavLink
                 to="/login"
                 onClick={() => setMenuOpen(false)}
-                className="inline-flex items-center justify-center min-h-[40px] px-4 py-1.5 rounded-full text-sm font-medium btn-secondary-pill transition-colors"
+                className="inline-flex items-center justify-center min-h-[40px] px-4 py-1.5 rounded-full text-sm font-medium glass-pill transition-colors"
               >
                 Sign In
               </NavLink>
               <NavLink
                 to="/register"
                 onClick={() => setMenuOpen(false)}
-                className="inline-flex items-center justify-center min-h-[40px] px-4 py-1.5 rounded-full text-sm font-semibold btn-primary-pill transition-all"
+                className="inline-flex items-center justify-center min-h-[40px] px-4 py-1.5 rounded-full text-sm font-semibold btn-glow transition-all"
               >
                 Sign Up
               </NavLink>
@@ -129,10 +129,10 @@ export function Navbar() {
           )}
 
           {!loading && user && (
-            <div className="flex flex-wrap items-center gap-2.5 md:ml-2 md:pl-3 md:border-l md:border-white/[0.1]">
+            <div className="flex flex-wrap items-center gap-2.5 md:ml-2 md:pl-3 md:border-l md:border-white/[0.12]">
               <span className="text-sm text-ink-subtle flex items-center gap-2">
                 <span className="truncate max-w-[140px]">{user.name}</span>
-                <span className="inline-block px-2 py-0.5 rounded-full bg-accent-violet/20 border border-accent-soft/35 text-[11px] font-semibold uppercase tracking-wider text-accent-bright">
+                <span className="inline-block px-2.5 py-0.5 rounded-full glass-pill text-[11px] font-semibold uppercase tracking-wider text-accent-bright">
                   {user.role}
                 </span>
               </span>
@@ -140,7 +140,7 @@ export function Navbar() {
                 type="button"
                 onClick={handleLogout}
                 disabled={signingOut}
-                className="inline-flex items-center min-h-[40px] px-4 py-1.5 rounded-full btn-secondary-pill text-sm font-medium disabled:opacity-60 transition-colors"
+                className="inline-flex items-center min-h-[40px] px-4 py-1.5 rounded-full glass-pill text-sm font-medium disabled:opacity-60 transition-colors"
               >
                 {signingOut ? 'Signing out…' : 'Sign Out'}
               </button>
