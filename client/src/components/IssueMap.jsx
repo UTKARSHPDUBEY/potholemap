@@ -146,13 +146,23 @@ export function IssueMap({ filters = {} }) {
         </div>
       )}
 
-      {/* Outer frosted glass shell with top specular highlight and diffused violet underglow */}
+      {/* Outer frosted glass shell with strong purple/indigo underglow */}
       <div className="relative">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -inset-x-6 -bottom-6 h-28 bg-gradient-to-t from-accent-violet/25 via-accent-indigo/15 to-transparent blur-3xl"
+          className="pointer-events-none absolute -inset-x-6 -bottom-8 h-36 rounded-full blur-3xl"
+          style={{
+            background:
+              'radial-gradient(ellipse 75% 65% at 50% 45%, rgba(139, 92, 246, 0.45), rgba(99, 102, 241, 0.28) 48%, transparent 78%)',
+          }}
         />
-        <div className="relative glass-panel rounded-bento p-2 sm:p-2.5 shadow-frame">
+        <div
+          className="relative glass-panel rounded-bento p-2 sm:p-2.5"
+          style={{
+            boxShadow:
+              'inset 0 1px 0 0 rgba(255, 255, 255, 0.32), 0 30px 90px -15px rgba(124, 58, 237, 0.45)',
+          }}
+        >
           <div className="rounded-[12px] overflow-hidden border border-white/[0.1]">
             <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/[0.08] bg-white/[0.04] backdrop-blur-md">
               <div className="flex items-center gap-2" aria-hidden="true">

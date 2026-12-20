@@ -9,25 +9,38 @@ export function Layout({ children }) {
     <div className="relative min-h-screen flex flex-col text-ink">
       {/* Fixed ambient light field & masked grid at z-0 behind z-10 content */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+        {/* Perspective/architectural grid */}
         <div
           className="absolute inset-0"
           style={{
             backgroundImage:
-              'linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px)',
-            backgroundSize: '48px 48px',
+              'linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px)',
+            backgroundSize: '52px 52px',
             maskImage: 'radial-gradient(ellipse at center, black 35%, transparent 80%)',
             WebkitMaskImage: 'radial-gradient(ellipse at center, black 35%, transparent 80%)',
           }}
         />
+        {/* Hero center spotlight behind CTAs & top of map */}
         <div
-          className="absolute inset-x-0 top-0 h-[560px]"
+          className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(ellipse 65% 45% at 50% 0%, rgba(124, 58, 237, 0.34), rgba(79, 70, 229, 0.14) 45%, transparent 75%)',
+              'radial-gradient(ellipse 60% 42% at 50% 24%, rgba(168, 85, 247, 0.42), rgba(99, 102, 241, 0.22) 40%, rgba(15, 10, 35, 0) 75%)',
           }}
         />
-        <div className="absolute top-[22%] -left-24 w-[520px] h-[520px] rounded-full bg-violet-600/25 blur-[120px]" />
-        <div className="absolute bottom-[-8%] -right-24 w-[600px] h-[600px] rounded-full bg-indigo-500/25 blur-[130px]" />
+        {/* Left violet orb behind the 3 bento cards */}
+        <div
+          className="absolute top-[28%] -left-24 w-[540px] h-[540px] rounded-full blur-[120px]"
+          style={{ background: 'rgba(139, 92, 246, 0.3)' }}
+        />
+        {/* Right indigo + cyan orb behind the map frame & lower sections */}
+        <div
+          className="absolute bottom-[-8%] -right-24 w-[620px] h-[620px] rounded-full blur-[130px]"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(79, 70, 229, 0.28) 0%, rgba(56, 189, 248, 0.14) 55%, transparent 80%)',
+          }}
+        />
       </div>
 
       <div className="relative z-10 flex-1 flex flex-col">

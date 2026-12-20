@@ -79,7 +79,9 @@ export function HomePage() {
             id="hero-heading"
             className="text-4xl sm:text-5xl lg:text-6xl font-light tracking-[-0.03em] text-white leading-[1.08]"
           >
-            Pin road hazards. <strong className="font-bold text-white">Track real repairs.</strong>
+            Pin road hazards.
+            <br />
+            <span className="font-bold text-white">Track real repairs.</span>
           </h1>
 
           <p className="text-base sm:text-lg text-ink-secondary leading-relaxed max-w-2xl mx-auto">
