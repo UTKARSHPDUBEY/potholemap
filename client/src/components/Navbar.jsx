@@ -22,10 +22,8 @@ export function Navbar() {
 
   const navLinkClass = ({ isActive }) =>
     [
-      'inline-flex items-center min-h-[40px] px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors',
-      isActive
-        ? 'glass-pill text-white'
-        : 'text-ink-secondary hover:text-white hover:bg-white/[0.06]',
+      'inline-flex items-center min-h-[40px] px-3 py-1.5 text-sm font-medium transition-colors',
+      isActive ? 'text-white font-semibold' : 'text-slate-300 hover:text-white',
     ].join(' ');
 
   return (
@@ -110,18 +108,18 @@ export function Navbar() {
           </ul>
 
           {!loading && !user && (
-            <div className="flex flex-wrap items-center gap-2 md:ml-2">
+            <div className="flex flex-wrap items-center gap-3 md:ml-2">
               <NavLink
                 to="/login"
                 onClick={() => setMenuOpen(false)}
-                className="inline-flex items-center justify-center min-h-[40px] px-4 py-1.5 rounded-full text-sm font-medium glass-pill transition-colors"
+                className="inline-flex items-center justify-center min-h-[40px] px-2 py-1.5 text-sm font-medium text-slate-300 hover:text-white transition-colors"
               >
                 Sign In
               </NavLink>
               <NavLink
                 to="/register"
                 onClick={() => setMenuOpen(false)}
-                className="inline-flex items-center justify-center min-h-[40px] px-4 py-1.5 rounded-full text-sm font-semibold btn-glow transition-all"
+                className="inline-flex items-center justify-center min-h-[40px] px-4 py-1.5 rounded-full text-sm font-semibold glass-pill transition-colors"
               >
                 Sign Up
               </NavLink>

@@ -67,9 +67,9 @@ export function HomePage() {
 
   return (
     <div className="space-y-12">
-      {/* Sharp Dark Hero */}
-      <section aria-labelledby="hero-heading" className="pt-2 sm:pt-4 space-y-8">
-        <div className="max-w-3xl space-y-5">
+      {/* Centered Frosted Dark Hero */}
+      <section aria-labelledby="hero-heading" className="pt-4 sm:pt-8 space-y-10">
+        <div className="max-w-3xl mx-auto text-center space-y-5">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-pill text-xs font-medium text-accent-bright">
             <span aria-hidden="true" className="w-2 h-2 rounded-full bg-accent-soft" />
             <span>Crowdsourced Civic Infrastructure Tracking</span>
@@ -77,17 +77,17 @@ export function HomePage() {
 
           <h1
             id="hero-heading"
-            className="text-4xl sm:text-5xl font-light tracking-[-0.03em] text-white leading-[1.1]"
+            className="text-4xl sm:text-5xl lg:text-6xl font-light tracking-[-0.03em] text-white leading-[1.08]"
           >
             Pin road hazards. <strong className="font-bold text-white">Track real repairs.</strong>
           </h1>
 
-          <p className="text-base sm:text-lg text-ink-secondary leading-relaxed max-w-2xl">
+          <p className="text-base sm:text-lg text-ink-secondary leading-relaxed max-w-2xl mx-auto">
             Photograph potholes, broken streetlights, open manholes, and waterlogging on a live
             geospatial map—and follow every report from submission to verified completion photo.
           </p>
 
-          <div className="flex flex-wrap items-center gap-3 pt-1">
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             {user?.role === 'admin' ? (
               <Link
                 to="/admin"
